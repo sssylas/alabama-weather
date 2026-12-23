@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Find yourself on the Alabama map</title>
+<meta name="description" content="Learn where your Alabama town and county are, so you can find yourself on a TV weather map.">
+<link rel="icon" href="data/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css?v=a5271b62">
+</head>
+<body class="app geo">
+<header class="site">
+  <a class="mark" href="index.html" aria-label="Home"></a>
+  <nav aria-label="Main">
+    <a href="index.html">What About</a>
+    <a href="geography.html" aria-current="page">Geography</a>
+    <a href="practice.html">Practice</a>
+    <a href="basics.html"><span class="wide">Weather </span>Basics</a>
+  </nav>
+</header>
+<div id="strip" role="alert" hidden><b id="strip-text"></b> <a class="keep" href="index.html">See what to do</a></div>
+<main id="app">
+  <section id="panel" aria-label="Learn the map">
+    <div class="top sign">
+      <h1>Find yourself on the map</h1>
+      <form id="search" role="search" autocomplete="off">
+        <label for="q" class="sr">Alabama town</label>
+        <input id="q" type="text" placeholder="Type your town" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" enterkeyhint="search" spellcheck="false">
+        <ul id="hits" role="listbox" aria-label="Matching towns" hidden></ul>
+      </form>
+      <p id="note" role="status"></p>
+    </div>
+
+    <div id="intro"><p>Type your town, then see if you can tap its county on the map. If you don't know it, take a guess. You'll get hints, and you can give up any time to see the answer.</p></div>
+
+    <ol id="steps" aria-label="Steps" hidden></ol>
+
+    <article id="study" hidden>
+      <section class="s-head">
+        <p id="said" class="right" role="status"></p>
+        <h2 id="title"></h2>
+        <p id="lead"></p>
+        <p id="line"></p>
+      </section>
+      <section class="s-more">
+        <div data-part="town">
+          <h3>Landmarks to remember</h3>
+          <ol id="marks"></ol>
+        </div>
+        <div data-part="around">
+          <dl id="around"></dl>
+          <p id="office"></p>
+        </div>
+        <div data-part="tv"><ol id="tv"></ol></div>
+        <div data-part="end">
+          <dl id="sum"></dl>
+          <div class="row">
+            <button type="button" id="over">Start over</button>
+            <a class="button keep" href="practice.html">Practice warnings</a>
+          </div>
+        </div>
+        <div class="stack">
+          <button type="button" id="try" class="main"></button>
+          <button type="button" id="skip"></button>
+        </div>
+        <p id="paused" hidden>Practice is off while your town has a warning.</p>
+      </section>
+      <details class="s-land">
+        <summary>More map views</summary>
+        <div class="pills" role="group" aria-label="What the map shows">
+          <button type="button" data-view="normal" aria-pressed="false">Streets</button>
+          <button type="button" data-view="roads" aria-pressed="false">Interstates and cities</button>
+          <button type="button" data-view="water" aria-pressed="false">Rivers</button>
+          <button type="button" data-view="parts" aria-pressed="false">Weather offices</button>
+        </div>
+        <p id="fact"></p>
+      </details>
+    </article>
+
+    <article id="game" hidden>
+      <p id="count"></p>
+      <h2 id="ask"></h2>
+      <div id="yesno" class="row" hidden>
+        <button type="button" data-a="yes">Yes, it is</button>
+        <button type="button" data-a="no">No, it isn't</button>
+      </div>
+      <p id="reply" aria-live="polite"></p>
+      <div class="row">
+        <button type="button" id="again">Try again</button>
+        <button type="button" id="next">Next</button>
+      </div>
+      <button type="button" id="quit">I give up, show me</button>
+    </article>
+
+    <footer>
+      <p id="by" hidden></p>
+      <p><a href="about.html">About this site</a></p>
+      <p>Test version. Counties and offices: <a href="https://www.weather.gov/">National Weather Service</a>. Towns, roads and rivers: US Census Bureau. This site isn't run by either one. Landmark locations: Wikipedia and OpenStreetMap. Distances are straight lines.</p>
+    </footer>
+  </section>
+
+  <section id="mapwrap" aria-label="Map">
+    <div id="map"></div>
+    <div id="banner" hidden>Practice map, not real weather</div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script src="core.js?v=7a302921"></script>
+<script src="shapes.js?v=cd4d1ed7"></script>
+<script src="geography.js?v=2921df81"></script>
+</body>
+</html>

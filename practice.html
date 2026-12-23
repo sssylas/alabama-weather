@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Practice reading a warning map for your Alabama town</title>
+<meta name="description" content="A new made-up warning every round. Can you tell if your town is in it?">
+<link rel="icon" href="data/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css?v=a5271b62">
+</head>
+<body class="app practice">
+<header class="site">
+  <a class="mark" href="index.html" aria-label="Home"></a>
+  <nav aria-label="Main">
+    <a href="index.html">What About</a>
+    <a href="geography.html">Geography</a>
+    <a href="practice.html" aria-current="page">Practice</a>
+    <a href="basics.html"><span class="wide">Weather </span>Basics</a>
+  </nav>
+</header>
+<div id="strip" role="alert" hidden><b id="strip-text"></b> <a class="keep" href="index.html">See what to do</a></div>
+<main id="app">
+  <section id="panel" aria-label="Practice">
+    <div class="top sign">
+      <h1>Practice</h1>
+      <form id="search" role="search" autocomplete="off">
+        <label for="q" class="sr">Alabama town</label>
+        <input id="q" type="text" placeholder="Type your town" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" enterkeyhint="search" spellcheck="false">
+        <ul id="hits" role="listbox" aria-label="Matching towns" hidden></ul>
+      </form>
+      <p id="note" role="status"></p>
+    </div>
+
+    <div id="intro">
+      <p>Every round draws a new made-up warning. See if you can tell whether your town is in it.</p>
+      <p>Not sure where your town is? <a class="keep" href="geography.html">Find it on the map first</a>.</p>
+      <p id="paused" hidden>Practice is off while your town has a real warning.</p>
+    </div>
+
+    <article id="game" hidden>
+      <h2 id="ask"></h2>
+      <p id="tip"></p>
+      <div id="choices" class="row"></div>
+      <div id="after" class="row" hidden><button type="button" id="next" class="main">Next warning</button></div>
+      <p id="reply" aria-live="polite" hidden></p>
+      <p id="count"></p>
+    </article>
+
+    <footer>
+      <p id="by" hidden></p>
+      <p><a href="about.html">About this site</a></p>
+      <p>These warnings are made up. For real ones, <a class="keep" href="index.html">check your town</a>. Towns and counties: US Census Bureau and <a href="https://www.weather.gov/">National Weather Service</a>. This site isn't run by either one.</p>
+    </footer>
+  </section>
+
+  <section id="mapwrap" aria-label="Map">
+    <div id="map"></div>
+    <div id="banner" hidden>Practice map, not real weather</div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script src="core.js?v=7a302921"></script>
+<script src="shapes.js?v=cd4d1ed7"></script>
+<script src="practice.js?v=57d25f21"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>About this site: Alabama weather by town</title>
+<meta name="description" content="Who made this site, why, and where its weather information comes from.">
+<link rel="icon" href="data/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css?v=a5271b62">
+</head>
+<body>
+<header class="site">
+  <a class="mark" href="index.html" aria-label="Home"></a>
+  <nav aria-label="Main">
+    <a href="index.html">What About</a>
+    <a href="geography.html">Geography</a>
+    <a href="practice.html">Practice</a>
+    <a href="basics.html"><span class="wide">Weather </span>Basics</a>
+  </nav>
+</header>
+<main id="about">
+  <div class="sign"><h1>About this site</h1></div>
+  <p class="hello">Hi, I'm Sylas Ingram. I'm a game developer here in Alabama, and an undercover weather weenie.</p>
+  <p>I got interested in weather by getting stuck in a microburst. It was an average summer day with no formal threat of severe weather, and the fear I felt was real.</p>
+  <p>If you've never heard of one, the <a href="https://www.weather.gov/bmx/outreach_microbursts">National Weather Service in Birmingham</a> describes a microburst as <q>a localized column of sinking air (downdraft) within a thunderstorm.</q> It also says they <q>can cause extensive damage at the surface, and in some instances, can be life-threatening.</q></p>
+  <p>That fear turned into learning. I wanted to understand what had happened to me, and I've been learning about weather ever since. I hope this site gets other people curious too, minus the microburst.</p>
+  <p>When bad weather is on the way, the comments fill up with "What about Montgomery?" and "What about Anniston?" Meteorologists quite frankly can't answer them all. So I made a place where you can type in your town and see for yourself.</p>
+  <p>I also want to help people in my state with geography. A weather map isn't much use if you can't find yourself on it. If that's you, start with the <a class="keep" href="geography.html">Geography</a> page. It starts with your county and works up from there.</p>
+
+  <h2>Where the information comes from</h2>
+  <ul>
+    <li>Warnings, watches and advisories: <a href="https://www.weather.gov/">National Weather Service</a>, checked every minute</li>
+    <li>Storm risk and threat maps: <a href="https://www.spc.noaa.gov/">Storm Prediction Center</a>, checked every 10 minutes</li>
+    <li>Streets: <a href="https://openfreemap.org/">OpenFreeMap</a> and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></li>
+    <li>Towns, counties, roads and rivers: US Census Bureau and National Weather Service</li>
+    <li>Landmarks: Wikipedia and OpenStreetMap</li>
+  </ul>
+  <p>This site isn't run by any of them. It doesn't make its own forecasts. The warnings, forecasts and safety advice on your town's page are their own words. The site only finds your town and measures how far away things are.</p>
+
+  <h2>What it can't do</h2>
+  <p>It can't promise you're safe, and it shouldn't be your only way to get warnings. Keep emergency alerts on, and have a weather radio that can wake you up.</p>
+  <p>This is a test version. A meteorologist hasn't checked it yet.</p>
+
+  <h2>Your location</h2>
+  <p>If you use your location or tap a spot, it's checked on your own device and isn't saved or sent to this site. The map does load pictures of the streets around you from OpenFreeMap. The last town you picked is remembered on your device only.</p>
+</main>
+<script src="core.js?v=7a302921"></script>
+</body>
+</html>

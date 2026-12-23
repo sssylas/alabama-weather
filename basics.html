@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Weather basics for Alabama</title>
+<meta name="description" content="Short lessons on watches, warnings, storm risk levels, where to shelter and flood safety.">
+<link rel="icon" href="data/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css?v=a5271b62">
+</head>
+<body>
+<header class="site">
+  <a class="mark" href="index.html" aria-label="Home"></a>
+  <nav aria-label="Main">
+    <a href="index.html">What About</a>
+    <a href="geography.html">Geography</a>
+    <a href="practice.html">Practice</a>
+    <a href="basics.html" aria-current="page"><span class="wide">Weather </span>Basics</a>
+  </nav>
+</header>
+<div id="strip" role="alert" hidden><b id="strip-text"></b> <a class="keep" href="index.html">See what to do</a></div>
+<main id="lessons">
+  <aside>
+    <div class="sign">
+      <h1>Weather basics</h1>
+      <p>Seven short lessons. Best on a quiet day, before you need them.</p>
+    </div>
+    <nav aria-label="Lessons">
+      <ol id="toc">
+        <li><a href="#watch">Watch or warning?</a></li>
+        <li><a href="#levels">The five risk levels</a></li>
+        <li><a href="#shapes">Read the shape, not just the county</a></li>
+        <li><a href="#shelter">Where to go in a tornado</a></li>
+        <li><a href="#ways">More than one way to get warnings</a></li>
+        <li><a href="#floods">Water on the road</a></li>
+        <li><a href="#seasons">Alabama's two storm seasons</a></li>
+      </ol>
+    </nav>
+  </aside>
+  <div>
+    <section class="lesson" id="watch">
+      <h2>Watch or warning?</h2>
+      <div class="pair">
+        <div class="sign is-watch"><h3>Watch</h3><p><q>Tornadoes are possible in and near the watch area.</q></p><p><q>The watch area is typically large, covering numerous counties or even states.</q></p><p><b>Be prepared.</b> <q>Be ready to act quickly if a warning is issued or you suspect a tornado is approaching.</q></p></div>
+        <div class="sign is-warning"><h3>Warning</h3><p><q>A tornado has been sighted or indicated by weather radar. There is imminent danger to life and property.</q></p><p><q>Warnings typically encompass a much smaller area (around the size of a city or small county) that may be impacted by a tornado identified by a forecaster on radar or by a trained spotter/law enforcement who is watching the storm.</q></p><p><b>Take action.</b> <q>Move to an interior room on the lowest floor of a sturdy building. Avoid windows.</q></p></div>
+      </div>
+      <p class="fine">Quotes from <a href="https://www.weather.gov/safety/tornado-ww">the National Weather Service</a>, word for word.</p>
+      <fieldset class="check" data-ok="1">
+        <legend>Your phone says there's a tornado warning for your town. What do you do?</legend>
+        <button type="button" data-why="Not this one. A warning means &quot;there is imminent danger to life and property.&quot;">Go outside and look for it</button>
+        <button type="button" data-why="Right. A warning means act now.">Go to my safe place now</button>
+        <button type="button" data-why="Not this one. The warning is enough. &quot;Acting early helps to save lives!&quot;">Wait for the siren</button>
+        <p class="why" aria-live="polite"></p>
+      </fieldset>
+    </section>
+    <section class="lesson" id="levels">
+      <h2>The five risk levels</h2>
+      <p>The Storm Prediction Center rates each day's severe storm risk from 1 to 5. These are its own descriptions.</p>
+      <ol class="scale">
+        <li data-l="1"><b>Marginal</b><span><q>Includes severe storms of either limited organization and longevity or very low coverage.</q></span></li>
+        <li data-l="2"><b>Slight</b><span><q>Implies organized severe thunderstorms are expected, but usually in low coverage with varying levels of intensity.</q></span></li>
+        <li data-l="3"><b>Enhanced</b><span><q>Depicts a greater concentration of organized severe thunderstorms with varying levels of intensity.</q></span></li>
+        <li data-l="4"><b>Moderate</b><span><q>Indicates potential for widespread severe weather with several tornadoes and/or numerous severe thunderstorms, some of which may be intense.</q></span></li>
+        <li data-l="5"><b>High</b><span><q>Suggests a severe weather outbreak is expected from either numerous intense to violent long-track tornadoes or a long-lived derecho system with hurricane-force wind gusts producing widespread damage.</q></span></li>
+      </ol>
+      <p>Go by the number, not the name. "Moderate" may sound mild, but it's the second highest.</p>
+      <p class="fine">Quotes from <a href="https://www.spc.noaa.gov/about/outlooks/">the Storm Prediction Center</a>, word for word.</p>
+      <fieldset class="check" data-ok="1">
+        <legend>Which of these is the more dangerous day?</legend>
+        <button type="button" data-why="Not this one. Enhanced is level 3. Moderate is level 4.">Enhanced</button>
+        <button type="button" data-why="Right. Moderate is level 4 of 5, one step above Enhanced.">Moderate</button>
+        <p class="why" aria-live="polite"></p>
+      </fieldset>
+    </section>
+    <section class="lesson" id="shapes">
+      <h2>Read the shape, not just the county</h2>
+      <p>On TV you may hear "a warning for Calhoun County." The real warning is a shape drawn around the storm's path. It can cover part of a county and cross into others.</p>
+      <svg class="shape" viewBox="0 0 420 210" role="img" aria-label="Four counties. A slanted warning shape crosses three of them. Town A is inside the shape. Town B is in the same county as Town A, but outside the shape.">
+        <g fill="#fff" stroke="#4a5059" stroke-width="1.5"><path d="M10 10H190V105H10Z"/><path d="M190 10H410V105H190Z"/><path d="M10 105H190V200H10Z"/><path d="M190 105H410V200H190Z"/></g>
+        <path d="M120 150 144 178 384 84 352 30Z" fill="#7a3db8" fill-opacity=".22" stroke="#7a3db8" stroke-width="3"/>
+        <g fill="#15181e" font-size="16" font-weight="600"><circle cx="300" cy="78" r="5"/><text x="311" y="84">Town A</text><circle cx="222" cy="36" r="5"/><text x="233" y="42">Town B</text></g>
+        <text x="14" y="194" fill="#50565f" font-size="13">Example, not real weather</text>
+      </svg>
+      <fieldset class="check" data-ok="0">
+        <legend>Both towns are in the same county. Which one is in the warning?</legend>
+        <button type="button" data-why="Right. Town A is inside the shape. Town B should still watch closely.">Town A</button>
+        <button type="button" data-why="Not this one. Town B is in the same county, but outside the shape.">Town B</button>
+        <p class="why" aria-live="polite"></p>
+      </fieldset>
+      <p class="more"><a class="keep" href="practice.html">Practice this with your own town</a></p>
+    </section>
+    <section class="lesson" id="shelter">
+      <h2>Where to go in a tornado</h2>
+      <dl class="places">
+        <dt>House with a basement</dt><dd><q>Avoid windows. Get in the basement and under some kind of sturdy protection (heavy table or work bench), or cover yourself with a mattress or sleeping bag.</q></dd>
+        <dt>House with no basement, or an apartment</dt><dd><q>Avoid windows. Go to the lowest floor, small center room (like a bathroom or closet), under a stairwell, or in an interior hallway with no windows. Crouch as low as possible to the floor, facing down; and cover your head with your hands.</q></dd>
+        <dt>Mobile home</dt><dd><q>Get out! Even if your home is tied down, it is not as safe as an underground shelter or permanent, sturdy building. Go to one of those shelters, or to a nearby permanent structure, using your tornado evacuation plan.</q></dd>
+        <dt>Car or truck</dt><dd><q>Seek shelter in a sturdy building, or underground if possible. If you are caught by extreme winds or flying debris, park the car as quickly and safely as possible -- out of the traffic lanes. Stay in the car with the seat belt on. Put your head down below the windows; cover your head with your hands and a blanket, coat, or other cushion if possible. If you can safely get noticeably lower than the level of the roadway, leave your car and lie in that area, covering your head with your hands.</q></dd>
+        <dt>Mall or large store</dt><dd><q>Move as quickly as possible to an interior bathroom, storage room or other small enclosed area, away from windows.</q></dd>
+      </dl>
+      <p class="fine">Quotes from <a href="https://www.spc.noaa.gov/faq/tornado/safety.html">the Storm Prediction Center</a>, word for word.</p>
+      <fieldset class="check" data-ok="1">
+        <legend>There's no basement. Where do you go?</legend>
+        <button type="button" data-why="Not this one. &quot;Avoid windows.&quot;">By a window, to keep watch</button>
+        <button type="button" data-why="Right. &quot;Go to the lowest floor, small center room (like a bathroom or closet).&quot;">The inside bathroom on the lowest floor</button>
+        <button type="button" data-why="Not this one. Choose a small inside room instead.">The garage</button>
+        <p class="why" aria-live="polite"></p>
+      </fieldset>
+    </section>
+    <section class="lesson" id="ways">
+      <h2>More than one way to get warnings</h2>
+      <p><q>Know how your community sends warnings. Some communities have outdoor sirens. Others depend on media and smart phones to alert residents of severe storms capable of producing tornadoes.</q></p>
+      <p><b>NOAA Weather Radio.</b> <q>NWR broadcasts official Weather Service warnings, watches, forecasts and other hazard information 24 hours a day, 7 days a week.</q></p>
+      <p class="fine">Quotes from <a href="https://www.weather.gov/safety/tornado-prepare">the National Weather Service</a> and <a href="https://www.weather.gov/nwr/">NOAA Weather Radio</a>, word for word.</p>
+      <fieldset class="check" data-ok="1">
+        <legend>Which one broadcasts official warnings 24 hours a day, 7 days a week?</legend>
+        <button type="button" data-why="Not this one. Only &quot;some communities have outdoor sirens.&quot;">The town siren</button>
+        <button type="button" data-why="Right. It comes straight from the nearest National Weather Service office.">NOAA Weather Radio</button>
+        <button type="button" data-why="Not this one. A post may be old by the time you see it.">Facebook</button>
+        <p class="why" aria-live="polite"></p>
+      </fieldset>
+    </section>
+    <section class="lesson" id="floods">
+      <h2>Water on the road</h2>
+      <ol class="water">
+        <li style="--h:10%"><b>6 inches</b><span>of fast-moving flood water can knock over an adult</span></li>
+        <li style="--h:20%"><b>12 inches</b><span>of rushing water can carry away most cars</span></li>
+        <li style="--h:40%"><b>2 feet</b><span>of rushing water can carry away SUVs and trucks</span></li>
+      </ol>
+      <p><q>Never drive around the barriers blocking a flooded road. The road may have collapsed under that water.</q></p>
+      <p><q>It is NEVER safe to drive or walk into flood waters.</q></p>
+      <p class="fine">Quotes from <a href="https://www.weather.gov/safety/flood-turn-around-dont-drown">the National Weather Service</a>, word for word.</p>
+      <fieldset class="check" data-ok="1">
+        <legend>Water covers the road, but the truck ahead made it through. What do you do?</legend>
+        <button type="button" data-why="Not this one. &quot;The road may have collapsed under that water.&quot;">Follow the truck</button>
+        <button type="button" data-why="Right. &quot;It is NEVER safe to drive or walk into flood waters.&quot;">Turn around</button>
+        <p class="why" aria-live="polite"></p>
+      </fieldset>
+    </section>
+    <section class="lesson" id="seasons">
+      <h2>Alabama's two storm seasons</h2>
+      <ol class="months" aria-label="Storm seasons by month"><li class="">Jan</li><li class="">Feb</li><li class="main">Mar</li><li class="main">Apr</li><li class="main">May</li><li class="">Jun</li><li class="">Jul</li><li class="">Aug</li><li class="">Sep</li><li class="">Oct</li><li class="second">Nov</li><li class="second half">Dec</li></ol>
+      <p><b>Spring.</b> <q>Primary severe weather season across the United States is considered to be in the spring (March-May)</q></p>
+      <p><b>Fall.</b> <q>Fall severe weather season in Alabama typically runs from the beginning of November until mid-December. Occasionally, it may begin in late October or last until late December.</q></p>
+      <p class="fine">Quotes from <a href="https://www.weather.gov/bmx/outreach_fsad">the National Weather Service in Birmingham</a>, word for word.</p>
+      <fieldset class="check" data-ok="1">
+        <legend>When should you know where your safe place is?</legend>
+        <button type="button" data-why="Not this one. &quot;Severe weather, including tornadoes, doesn't just happen in the spring.&quot;">Only in spring</button>
+        <button type="button" data-why="Right. Pick it today, and make sure everyone at home knows it.">All year</button>
+        <p class="why" aria-live="polite"></p>
+      </fieldset>
+    </section>
+    <footer>
+      <p id="by" hidden></p>
+      <p><a href="about.html">About this site</a></p>
+      <p>Test version. A meteorologist hasn't checked this page yet.</p>
+      <p>Official wording is in quotation marks, with a link to where it came from. This site isn't run by the National Weather Service or the Storm Prediction Center.</p>
+    </footer>
+  </div>
+</main>
+<script src="core.js?v=7a302921"></script>
+<script src="basics.js?v=08721c3d"></script>
+</body>
+</html>
