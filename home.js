@@ -4,8 +4,8 @@
 function render() {
   if (!place) return;
   try { renderStatus(); } catch (e) { console.error('Check failed', e); $('alerts').replaceChildren(); $('facts').replaceChildren(); $('tag').textContent = ''; cantCheck(); }
-  try { renderStorms(); $('storms').hidden = false; $('storms-off').hidden = true; }
-  catch (e) { console.error('Storms failed', e); $('storms').hidden = true; $('storms-off').hidden = false; }
+  try { renderToday(); renderStorms(); $('storms').hidden = false; $('storms-off').hidden = true; }
+  catch (e) { console.error('Storms failed', e); $('today').replaceChildren(); $('storms').hidden = true; $('storms-off').hidden = false; }
 }
 function cantCheck() {
   $('status').className = 'unknown';
@@ -59,6 +59,24 @@ function renderStatus() {
   if (near.length > 3) by.push(el('li', { className: 'near', textContent: `${near.length - 3} more ${near.length > 4 ? 'warnings' : 'warning'} close by. See the map.` }));
   swap('alerts', [...rest.filter(x => x.cls === 'warning').map(x => x.li), ...by, ...rest.filter(x => x.cls !== 'warning').map(x => x.li)]);
 }
+/* The storm risk in one line under the headline, so "No warnings right now" is never the only thing on a phone's first screen.
+   A later day gets a line too when its risk is higher than today's. Left out during an urgent warning, when only the warning matters. */
+function renderToday() {
+  const days = [0, 1, 2].map(dayInfo), n = i => days[i].r?.n || 0, busy = Date.now() - live.alertsAt < STALE && urgent();
+  const line = i => {
+    const d = days[i], risk = !d.t ? 'Storm outlook can\'t be checked right now' : !d.r ? 'No storm area in the outlook' : d.r.n ? `${d.r.name} risk, level ${d.r.n} of 5` : 'General thunderstorm area, not a severe risk area';
+    const b = el('button', { type: 'button', onclick: () => showDay(i) }, n(i) ? el('i', { textContent: n(i) }) : '', el('span', { textContent: `${d.name}: ${risk}` }));
+    if (n(i)) { b.firstChild.style.background = COLORS[n(i)]; b.firstChild.setAttribute('aria-hidden', 'true'); }
+    return b;
+  };
+  const later = n(2) > n(1) ? 2 : 1;
+  swap('today', busy || !(days[0].t || live.riskTried) ? [] : [line(0), ...(n(later) > n(0) ? [line(later)] : [])]);
+}
+function showDay(i) {
+  pickDay(i);
+  $('days').children[i].focus({ preventScroll: true });
+  $('storms').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });
+}
 function riskFor(p, features) {
   let best = null;
   for (const f of features) {
@@ -79,6 +97,15 @@ function describe(p) {
   const w = counties.byId[p.co[0]].properties.w;
   $('west').replaceChildren(el('q', { textContent: PATHS.said }), ' (', el('a', { href: PATHS.url, textContent: 'Storm Prediction Center' }), `) On a TV map, ${w.length ? `${list(w)} ${w.length > 1 ? 'counties are' : 'County is'}` : 'Mississippi is'} to your west or southwest.`);
 }
+/* Shrinks a long name until its longest word fits on the sign, so it never splits into "Montgomer" and "y?". */
+function fitName() {
+  const h = $('h-town');
+  h.style.fontSize = ''; h.style.overflowWrap = 'normal';
+  if (h.scrollWidth > h.clientWidth) h.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(h).fontSize) * h.clientWidth / h.scrollWidth)}px`;
+  h.style.overflowWrap = '';
+}
+addEventListener('resize', fitName);
+document.fonts?.ready.then(fitName);
 let pick = 0;
 async function choose(p, move = true) {
   const mine = ++pick;
@@ -91,6 +118,7 @@ async function choose(p, move = true) {
   const plain = p.town ? shortName(p.name) : 'this spot';
   $('h-town').textContent = `${plain}?`;
   $('h-town').className = plain.length > 10 ? 'long' : '';
+  fitName();
   $('h-county').textContent = countyWord(p.co.map(cName));
   stateArt($('spot'), 92, 138, p.co, p.c);
   $('q').value = p.town ? p.name : '';

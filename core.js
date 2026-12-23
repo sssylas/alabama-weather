@@ -190,7 +190,7 @@ async function loadPlaces() {
   try {
     const [c, t] = await Promise.all([getJSON('data/counties.json'), getJSON('data/towns.json')]);
     c.byId = Object.fromEntries(c.features.map(f => [f.properties.id, f]));
-    counties = c; towns = t.map(x => ({ ...x, k: plain(x.n) }));
+    counties = c; towns = t.map(x => ({ ...x, k: plain(x.n), whole: plain(shortName(x.n)).replace(/ /g, '') }));
     return true;
   } catch (e) { console.warn('Town list failed', e); return false; }
 }
@@ -231,9 +231,43 @@ function besideTown(t) {
 }
 let matches = [], at = -1;
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ' ').replace(/\bft\b/g, 'fort').replace(/\bsaint\b/g, 'st').replace(/\bmt\b/g, 'mount').replace(/\s+/g, ' ').trim();
+const findTowns = s => s ? towns.map(t => ({ t, k: t.k.startsWith(s) ? 0 : t.k.includes(' ' + s) ? 1 : 9 })).filter(x => x.k < 9).sort((a, b) => a.k - b.k || a.t.n.length - b.t.n.length).slice(0, 6).map(x => x.t) : [];
+/* "What about Anniston, AL" is just "anniston". Only used when the words as typed match nothing. */
+const justTown = s => s.replace(/^what about /, '').replace(/ a[labm]*$/, '');
+/* How many letters are wrong, missing, extra or swapped between two words. */
+function typos(a, b) {
+  let before = [], last = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(last[j] + 1, row[j - 1] + 1, last[j - 1] + (a[i - 1] !== b[j - 1]));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1);
+    }
+    before = last; last = row;
+  }
+  return last[b.length];
+}
+/* The towns spelled most like what was typed. Spaces don't count, so "phenixcity" works. */
+function closest(s) {
+  const q = justTown(s).replace(/ /g, ''), most = q.length < 4 ? 0 : q.length < 6 ? 1 : 2;
+  const near = towns.map(t => ({ t, d: typos(q, t.whole) })).filter(x => x.d <= most).sort((a, b) => a.d - b.d);
+  return near.filter(x => x.d === near[0].d).slice(0, 3).map(x => x.t);
+}
+/* A guess is never opened by itself, since the wrong town would show the wrong warnings. The reader picks it. */
+function offer() {
+  const s = plain($('q').value), found = matches.length || countyNamed(s) ? [] : closest(s), geo = document.body.classList.contains('geo');
+  if (found.length) $('note').replaceChildren('Did you mean ', el('span', { className: 'row' }, ...found.map(t => el('button', { type: 'button', textContent: geo ? [shortName(t.n), besideTown(t)].filter(Boolean).join(', ') : t.n, onclick: () => chooseTown(t) }))));
+  return found.length > 0;
+}
+const countyNamed = s => { const m = /^(.+) (county|co)$/.exec(justTown(s)); return m && counties?.features.map(f => f.properties.name).find(n => plain(n).replace(/ /g, '') === m[1].replace(/ /g, '')); };
+function notFound() {
+  const s = plain($('q').value), c = countyNamed(s), tap = $('spot') ? ', or tap your spot on the map' : '';
+  return c ? `This site goes by town. Type a town in ${c} County${tap}.` : /^\d[\d ]*$/.test(justTown(s)) ? `ZIP codes don't work here. Type your town's name${tap}.` : `No Alabama town by that name. Check the spelling${tap}.`;
+}
 function showHits() {
   const s = plain($('q').value), box = $('hits');
-  matches = s ? towns.map(t => ({ t, k: t.k.startsWith(s) ? 0 : t.k.includes(' ' + s) ? 1 : 9 })).filter(x => x.k < 9).sort((a, b) => a.k - b.k || a.t.n.length - b.t.n.length).slice(0, 6).map(x => x.t) : [];
+  matches = countyNamed(s) ? [] : findTowns(s);
+  if (!matches.length && !countyNamed(s)) matches = findTowns(justTown(s));
   at = matches.length ? 0 : -1;
   box.replaceChildren(...matches.map((t, i) => {
     const li = el('li', { id: 'hit' + i }, document.body.classList.contains('geo') ? shortName(t.n) : t.n, el('span', { textContent: besideTown(t) }));
@@ -252,7 +286,7 @@ function mark() {
 function closeHits() { matches = []; at = -1; mark(); }
 function take(i) { const t = matches[i]; closeHits(); $('q').blur(); chooseTown(t); }
 function setupSearch() {
-  $('q').oninput = () => { $('note').textContent = ''; showHits(); };
+  $('q').oninput = () => { $('note').textContent = ''; showHits(); offer(); };
   $('q').onfocus = () => $('q').select();
   $('q').onblur = closeHits;
   $('q').onkeydown = e => {
@@ -263,7 +297,9 @@ function setupSearch() {
   $('search').onsubmit = e => {
     e.preventDefault();
     if (!matches.length) showHits();
-    if (matches.length) take(at); else if ($('q').value.trim()) $('note').textContent = `No Alabama town by that name. Check the spelling${$('spot') ? ', or tap your spot on the map' : ''}.`;
+    if (matches.length) take(at);
+    else if (offer()) $('note').querySelector('button').focus();
+    else if ($('q').value.trim()) $('note').textContent = notFound();
   };
 }
 

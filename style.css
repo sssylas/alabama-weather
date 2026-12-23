@@ -79,6 +79,7 @@ body.app { display: flex; flex-direction: column; height: 100dvh; }
 #hits li[aria-selected=true], #hits li:hover { background: var(--wash); }
 #note { grid-column: 1 / -1; font-weight: 600; font-size: 16px; }
 #note:not(:empty) { margin-top: 8px; }
+#note .row { margin-top: 6px; }
 
 /* ---------- the answer ---------- */
 #answer { display: flex; flex-direction: column; gap: 24px; }
@@ -89,7 +90,13 @@ body.app { display: flex; flex-direction: column; height: 100dvh; }
 #status.unknown { --c: #3b4048; color: #fff; padding: 14px 16px 12px; }
 #status.warning #updated, #status.unknown #updated, #status a { color: inherit; }
 #status #tag { font-weight: 800; font-size: 19px; margin: 0 0 2px; }
-#tag:empty, #facts:empty, #alerts:empty, #advice:empty { display: none; }
+#tag:empty, #facts:empty, #alerts:empty, #advice:empty, #today:empty { display: none; }
+/* Today's storm risk, right under the headline. Tapping it goes to the full outlook. */
+#today { margin-top: 2px; }
+#today button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 3px 0; border: 0; background: none; color: inherit; text-align: left; line-height: 1.25; }
+#today i { flex: none; width: 30px; height: 30px; border-radius: 3px; color: var(--ink); font-style: normal; font-weight: 800; font-size: 21px; line-height: 33px; text-align: center; }
+#today span { text-decoration: underline; text-underline-offset: 3px; }
+#storms { scroll-margin-top: 74px; }
 #facts, #answer > section, #answer > .row { padding: 0 6px; }
 #answer dt { font-weight: 800; }
 #answer dd { margin: 0 0 12px; }
