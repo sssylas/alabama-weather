@@ -3,25 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f1a2c">
+<meta name="theme-color" content="#5cb7f5">
+<script>/* Light or dark, set before anything shows: what this person picked last, or what their device uses. */
+{ let m; try { m = localStorage.getItem('mode'); } catch { } document.documentElement.dataset.mode = m || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }</script>
 <meta name="robots" content="noindex">
 <title>Who to trust for Alabama weather</title>
 <meta name="description" content="How to tell a real forecast from a hype post, and where to find good weather information in Alabama.">
 <link rel="icon" href="data/icon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="style-3deaf390.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&display=swap">
+<link rel="stylesheet" href="style-9c5d5f8b.css">
 </head>
 <body>
 <header class="site">
-  <a class="brand" href="index.html"><i class="mark" aria-hidden="true"></i><b>Alabama weather by town</b></a>
+  <a class="brand" href="index.html" aria-label="What About home"><i class="mark" aria-hidden="true"></i></a>
+  <div class="ask">
+    <label class="about" for="q">What about<span class="sr"> which Alabama town?</span></label>
+    <form id="search" role="search" autocomplete="off">
+      <div class="field"><input id="q" type="text" placeholder="your city" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" enterkeyhint="search" spellcheck="false"><b aria-hidden="true">?</b></div>
+      <button type="submit" id="go">Go</button>
+      <ul id="hits" role="listbox" aria-label="Matching towns" hidden></ul>
+      <p id="hint" role="status"></p>
+    </form>
+  </div>
   <nav aria-label="Main">
-    <a href="index.html">What About</a>
+    <a href="index.html">My Town</a>
     <a href="radar.html">Radar</a>
     <a href="geography.html">Geography</a>
     <a href="practice.html">Practice</a>
-    <a href="basics.html"><span class="wide">Weather </span>Basics</a>
-    <a href="trust.html" aria-current="page"><span class="wide">Who to </span>Trust</a>
+    <a href="basics.html">Basics</a>
+    <a href="trust.html" aria-current="page">Trust</a>
   </nav>
+  <button type="button" id="mode"><span></span></button>
 </header>
 <div id="strip" role="alert" hidden><b id="strip-text"></b> <a class="keep" href="index.html">See what to do</a></div>
 <main id="trust">
@@ -73,7 +85,7 @@
       <article class="wide">
         <h4>Storm Prediction Center</h4>
         <p class="job">Part of the National Weather Service</p>
-        <p>It sets the 1 to 5 risk levels for the whole country. The storm maps on our <a class="keep" href="index.html">What About</a> page come from here.</p>
+        <p>It sets the 1 to 5 risk levels for the whole country. The storm maps on our <a class="keep" href="index.html">My Town</a> page come from here.</p>
         <p class="links"><a href="https://www.spc.noaa.gov/">Website</a></p>
       </article>
     </div>
@@ -241,7 +253,7 @@
     <p><a class="button main keep" href="index.html">What about my town?</a></p>
   </section>
 </main>
-<script src="core-38b6009f.js"></script>
-<script src="trust-88ce6d6d.js"></script>
+<script src="core-1b740392.js"></script>
+<script src="trust-abeb51a3.js"></script>
 </body>
 </html>

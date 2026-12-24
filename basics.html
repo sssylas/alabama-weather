@@ -3,26 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f1a2c">
+<meta name="theme-color" content="#5cb7f5">
+<script>/* Light or dark, set before anything shows: what this person picked last, or what their device uses. */
+{ let m; try { m = localStorage.getItem('mode'); } catch { } document.documentElement.dataset.mode = m || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }</script>
 <meta name="robots" content="noindex">
 <title>Weather basics for Alabama</title>
 <meta name="description" content="Short lessons on watches and warnings, storm risk levels, where to shelter, flood safety, and how to read radar step by step.">
 <link rel="icon" href="data/icon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="style-3deaf390.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&display=swap">
+<link rel="stylesheet" href="style-9c5d5f8b.css">
 </head>
 <body>
 <script>document.documentElement.className = 'js';</script>
 <header class="site">
-  <a class="brand" href="index.html"><i class="mark" aria-hidden="true"></i><b>Alabama weather by town</b></a>
+  <a class="brand" href="index.html" aria-label="What About home"><i class="mark" aria-hidden="true"></i></a>
+  <div class="ask">
+    <label class="about" for="q">What about<span class="sr"> which Alabama town?</span></label>
+    <form id="search" role="search" autocomplete="off">
+      <div class="field"><input id="q" type="text" placeholder="your city" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" enterkeyhint="search" spellcheck="false"><b aria-hidden="true">?</b></div>
+      <button type="submit" id="go">Go</button>
+      <ul id="hits" role="listbox" aria-label="Matching towns" hidden></ul>
+      <p id="hint" role="status"></p>
+    </form>
+  </div>
   <nav aria-label="Main">
-    <a href="index.html">What About</a>
+    <a href="index.html">My Town</a>
     <a href="radar.html">Radar</a>
     <a href="geography.html">Geography</a>
     <a href="practice.html">Practice</a>
-    <a href="basics.html" aria-current="page"><span class="wide">Weather </span>Basics</a>
-    <a href="trust.html"><span class="wide">Who to </span>Trust</a>
+    <a href="basics.html" aria-current="page">Basics</a>
+    <a href="trust.html">Trust</a>
   </nav>
+  <button type="button" id="mode"><span></span></button>
 </header>
 <div id="strip" role="alert" hidden><b id="strip-text"></b> <a class="keep" href="index.html">See what to do</a></div>
 <main id="lessons">
@@ -119,10 +131,10 @@
       <h2>Read the shape, not just the county</h2>
       <p>On TV you may hear "a warning for Calhoun County." The real warning is a shape drawn around the storm's path. It can cover part of a county and cross into others.</p>
       <svg class="shape" viewBox="0 0 420 210" role="img" aria-label="Four counties. A slanted warning shape crosses three of them. Town A is inside the shape. Town B is in the same county as Town A, but outside the shape.">
-        <g fill="#38507a" stroke="#c3cfe2" stroke-width="1.5"><path d="M10 10H190V105H10Z"/><path d="M190 10H410V105H190Z"/><path d="M10 105H190V200H10Z"/><path d="M190 105H410V200H190Z"/></g>
-        <path d="M120 150 144 178 384 84 352 30Z" fill="#c79bff" fill-opacity=".34" stroke="#c79bff" stroke-width="3"/>
-        <g fill="#fff" font-size="17" font-weight="600"><circle cx="300" cy="78" r="5"/><text x="311" y="84">Town A</text><circle cx="222" cy="36" r="5"/><text x="233" y="42">Town B</text></g>
-        <text x="14" y="194" fill="#d5deec" font-size="15">Example, not real weather</text>
+        <g class="counties" stroke-width="1.5"><path d="M10 10H190V105H10Z"/><path d="M190 10H410V105H190Z"/><path d="M10 105H190V200H10Z"/><path d="M190 105H410V200H190Z"/></g>
+        <path d="M120 150 144 178 384 84 352 30Z" class="made-up" fill-opacity=".3" stroke-width="3"/>
+        <g font-size="17" font-weight="600"><circle cx="300" cy="78" r="5"/><text x="311" y="84">Town A</text><circle cx="222" cy="36" r="5"/><text x="233" y="42">Town B</text></g>
+        <text x="15" y="193" font-size="14">Example, not real weather</text>
       </svg>
       <fieldset class="check" data-ok="0">
         <legend>Both towns are in the same county. Which one is in the warning?</legend>
@@ -206,7 +218,7 @@
         <circle cx="130" cy="172" r="48" fill="url(#dome)"/><g fill="none" stroke="#6d80a2" stroke-opacity=".5" stroke-width="2"><path d="M84 160Q130 178 176 160M90 198Q130 212 170 198M130 124Q104 170 118 219M130 124Q160 170 146 219"/></g>
         <g class="out" fill="none" stroke="#ffc24d" stroke-width="7" stroke-linecap="round"><path d="M235.7 141.5A110 110 0 0 1 239.0 187.1"/><path d="M303.4 123.7A180 180 0 0 1 308.6 194.6"/><path d="M371.5 107.3A250 250 0 0 1 378.4 200.3"/></g>
         <g class="back" fill="none" stroke="#7ec8ff" stroke-width="7" stroke-linecap="round"><path d="M371.4 284.9A190 190 0 0 1 371.2 240.7"/><path d="M301.8 292.4A260 260 0 0 1 301.5 233.8"/><path d="M232.1 299.4A330 330 0 0 1 231.8 227.4"/></g>
-        <g class="words"><text class="one" x="290" y="66" text-anchor="middle">1. Sends out a pulse</text><text class="two" x="310" y="352" text-anchor="middle">2. Part comes back</text><text x="130" y="402" text-anchor="middle">Radar</text><text x="560" y="402" text-anchor="middle">Rain</text></g>
+        <g class="words"><text class="one" x="290" y="66" text-anchor="middle">1. Sends out a pulse</text><text class="two" x="318" y="352" text-anchor="middle">2. Part comes back</text><text x="130" y="402" text-anchor="middle">Radar</text><text x="560" y="402" text-anchor="middle">Rain</text></g>
       </svg>
       <p class="again"><button type="button" id="replay" hidden>Show it again</button></p>
       <p>The time it takes tells the radar how far away the rain is. <q>By calculating the amount of time it takes for a pulse to be transmitted, strike a target, and return to the radar antenna, the system can determine the range (or distance) of the target from the radar.</q></p>
@@ -260,7 +272,7 @@
         <legend>Your town is under red on Reflectivity. What does the red tell you?</legend>
         <button type="button" data-why="Not this one. Reflectivity shows rain and hail. A tornado warning is an outline, not a color.">There's a tornado</button>
         <button type="button" data-why="Right. On the Weather Service's scale, red is &quot;heavy precipitation or some hail&quot;.">The rain is heavy, or there's some hail</button>
-        <button type="button" data-why="Not this one. Look for a colored outline, or check your town on the What About page.">There's a warning for my town</button>
+        <button type="button" data-why="Not this one. Look for a colored outline, or check your town on the My Town page.">There's a warning for my town</button>
         <p class="why" aria-live="polite"></p>
       </fieldset>
       <p class="more"><a class="keep" href="radar.html?view=rain">See Reflectivity on the live radar</a></p>
@@ -476,7 +488,7 @@
     </footer>
   </div>
 </main>
-<script src="core-38b6009f.js"></script>
-<script src="basics-a72d5c9a.js"></script>
+<script src="core-1b740392.js"></script>
+<script src="basics-f22e14ba.js"></script>
 </body>
 </html>

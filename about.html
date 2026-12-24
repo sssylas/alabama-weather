@@ -3,25 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f1a2c">
+<meta name="theme-color" content="#5cb7f5">
+<script>/* Light or dark, set before anything shows: what this person picked last, or what their device uses. */
+{ let m; try { m = localStorage.getItem('mode'); } catch { } document.documentElement.dataset.mode = m || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }</script>
 <meta name="robots" content="noindex">
 <title>About this site: Alabama weather by town</title>
 <meta name="description" content="Who made this site, why, and where its weather information comes from.">
 <link rel="icon" href="data/icon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="style-3deaf390.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&display=swap">
+<link rel="stylesheet" href="style-9c5d5f8b.css">
 </head>
 <body>
 <header class="site">
-  <a class="brand" href="index.html"><i class="mark" aria-hidden="true"></i><b>Alabama weather by town</b></a>
+  <a class="brand" href="index.html" aria-label="What About home"><i class="mark" aria-hidden="true"></i></a>
+  <div class="ask">
+    <label class="about" for="q">What about<span class="sr"> which Alabama town?</span></label>
+    <form id="search" role="search" autocomplete="off">
+      <div class="field"><input id="q" type="text" placeholder="your city" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" enterkeyhint="search" spellcheck="false"><b aria-hidden="true">?</b></div>
+      <button type="submit" id="go">Go</button>
+      <ul id="hits" role="listbox" aria-label="Matching towns" hidden></ul>
+      <p id="hint" role="status"></p>
+    </form>
+  </div>
   <nav aria-label="Main">
-    <a href="index.html">What About</a>
+    <a href="index.html">My Town</a>
     <a href="radar.html">Radar</a>
     <a href="geography.html">Geography</a>
     <a href="practice.html">Practice</a>
-    <a href="basics.html"><span class="wide">Weather </span>Basics</a>
-    <a href="trust.html"><span class="wide">Who to </span>Trust</a>
+    <a href="basics.html">Basics</a>
+    <a href="trust.html">Trust</a>
   </nav>
+  <button type="button" id="mode"><span></span></button>
 </header>
 <main id="about">
   <h1>About this site</h1>
@@ -49,6 +61,7 @@
   <h2>Your location</h2>
   <p>If you use your location or tap a spot, it's checked on your own device and isn't saved or sent to this site. The map does load pictures of the streets around you from OpenFreeMap. The last town you picked is remembered on your device only.</p>
 </main>
-<script src="core-38b6009f.js"></script>
+<script src="core-1b740392.js"></script>
+<script>justAsk();</script>
 </body>
 </html>

@@ -3,38 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f1a2c">
+<meta name="theme-color" content="#5cb7f5">
+<script>/* Light or dark, set before anything shows: what this person picked last, or what their device uses. */
+{ let m; try { m = localStorage.getItem('mode'); } catch { } document.documentElement.dataset.mode = m || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }</script>
 <meta name="robots" content="noindex">
 <title>Live radar for Alabama</title>
 <meta name="description" content="Live radar for any Alabama town: reflectivity, rain or snow, velocity, storm relative velocity, CC and rain totals, with current storm warnings drawn on the map.">
 <link rel="preconnect" href="https://tiles.openfreemap.org">
 <link rel="icon" href="data/icon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style-3deaf390.css">
+<link rel="stylesheet" href="style-9c5d5f8b.css">
 </head>
 <body class="app radar">
 <header class="site">
-  <a class="brand" href="index.html"><i class="mark" aria-hidden="true"></i><b>Alabama weather by town</b></a>
+  <a class="brand" href="index.html" aria-label="What About home"><i class="mark" aria-hidden="true"></i></a>
+  <div class="ask">
+    <label class="about" for="q">What about<span class="sr"> which Alabama town?</span></label>
+    <form id="search" role="search" autocomplete="off">
+      <div class="field"><input id="q" type="text" placeholder="your city" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" enterkeyhint="search" spellcheck="false"><b aria-hidden="true">?</b></div>
+      <button type="submit" id="go">Go</button>
+      <ul id="hits" role="listbox" aria-label="Matching towns" hidden></ul>
+      <p id="hint" role="status"></p>
+    </form>
+  </div>
   <nav aria-label="Main">
-    <a href="index.html">What About</a>
+    <a href="index.html">My Town</a>
     <a href="radar.html" aria-current="page">Radar</a>
     <a href="geography.html">Geography</a>
     <a href="practice.html">Practice</a>
-    <a href="basics.html"><span class="wide">Weather </span>Basics</a>
-    <a href="trust.html"><span class="wide">Who to </span>Trust</a>
+    <a href="basics.html">Basics</a>
+    <a href="trust.html">Trust</a>
   </nav>
+  <button type="button" id="mode"><span></span></button>
 </header>
 <div id="strip" role="alert" hidden><b id="strip-text"></b> <a class="keep" href="index.html">See what to do</a></div>
 <main id="app">
   <section id="panel" aria-label="Radar">
     <div class="top">
       <h1>Radar</h1>
-      <form id="search" role="search" autocomplete="off">
-        <label for="q">Your town</label>
-        <input id="q" type="text" placeholder="Type your town" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" enterkeyhint="search" spellcheck="false">
-        <ul id="hits" role="listbox" aria-label="Matching towns" hidden></ul>
-      </form>
       <div id="which"><span id="which-word">Which radar</span><button type="button" id="pick" aria-expanded="false" aria-controls="picker" aria-labelledby="which-word pick-name"><span id="pick-name"></span></button></div>
       <p id="note" role="status"></p>
     </div>
@@ -65,9 +72,9 @@
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
-<script src="core-38b6009f.js"></script>
+<script src="core-1b740392.js"></script>
 <script src="nexrad-e2f4c98c.js"></script>
 <script src="sweep-699c192e.js"></script>
-<script src="radar-54087d9a.js"></script>
+<script src="radar-a8843e31.js"></script>
 </body>
 </html>
