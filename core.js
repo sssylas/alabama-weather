@@ -21,6 +21,8 @@ const NWS_SAYS = {
 };
 /* From the Storm Prediction Center's tornado questions page, word for word. */
 const PATHS = { url: 'https://www.spc.noaa.gov/faq/tornado/', said: 'Tornadoes can appear from any direction. Most move from southwest to northeast, or west to east.' };
+/* The Weather Service radars that reach Alabama. */
+const SITES = [['BMX', 'Birmingham', -86.76972, 33.17194], ['MXX', 'Maxwell AFB', -85.78975, 32.53664], ['HTX', 'Northeast Alabama', -86.08361, 34.93055], ['MOB', 'Mobile', -88.23972, 30.67944], ['EOX', 'Fort Rucker', -85.45938, 31.46055], ['GWX', 'Columbus AFB', -88.32919, 33.89691], ['EVX', 'Eglin AFB', -85.92166, 30.56503]].map(([id, name, x, y]) => ({ id, name, c: [x, y] }));
 const CITIES = [['Birmingham', -86.81, 33.519], ['Huntsville', -86.586, 34.73], ['Montgomery', -86.308, 32.379], ['Mobile', -88.04, 30.695], ['Tuscaloosa', -87.569, 33.21], ['Dothan', -85.39, 31.223], ['Auburn', -85.481, 32.61]];
 
 /* ---------- geometry (all points are [lon, lat]) ---------- */

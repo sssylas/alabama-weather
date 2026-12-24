@@ -234,8 +234,9 @@ function key() {
   const k = $('show').value, item = (c, t, cls = '') => { const i = el('i', { className: cls }); if (c) i.style.background = c; return el('li', {}, i, t); }, say = t => el('li', { textContent: t });
   if (k === 'none') { $('key').replaceChildren(); return; }
   if (k === 'warn') {
+    const undrawn = current().some(a => a.properties.event === 'Flood Warning'); /* the map leaves out other towns' river floods, so don't say there are none */
     const here = shown.map(([e, as]) => [e, as.filter(onMap)]).filter(x => x[1].length);
-    $('key').replaceChildren(...(here.length ? here.map(([e, as]) => item(EVENTS[e], `${e} ${whereIn(as)}`)) : [say(Date.now() - live.alertsAt >= STALE ? 'Can\'t check right now' : shown.length ? 'None on this part of the map' : 'None in the state right now')]));
+    $('key').replaceChildren(...(here.length ? here.map(([e, as]) => item(EVENTS[e], `${e} ${whereIn(as)}`)) : [say(Date.now() - live.alertsAt >= STALE ? 'Can\'t check right now' : shown.length ? 'None on this part of the map' : undrawn ? place ? 'No storm warnings right now. Flood warnings only show here when they\'re for your town.' : 'No storm warnings right now. The flood warnings are listed above.' : 'None in the state right now')]));
     return;
   }
   const fs = outlookAreas(), name = el('li', { className: 'when', textContent: dayInfo(day).dated });

@@ -199,7 +199,7 @@ function stormMap(p, k, fs, r, says, j) {
 }
 /* The colors on a map, lowest to highest, with the town's own step boxed. */
 function steps(k, fs, n) {
-  const all = k === 'cat' ? [[0, 'None', ''], ...COLORS.slice(1).map((c, i) => [i + 1, String(i + 1), c])]
+  const all = k === 'cat' ? [[0, 'No Risk', ''], ...COLORS.slice(1).map((c, i) => [i + 1, String(i + 1), c])]
     : [[0, 'No Risk', ''], ...[...new Map(fs.filter(pctOf).map(f => [pctOf(f), color(f.properties.fill, '#c5a392')]))].sort((a, b) => a[0] - b[0]).map(([p, c]) => [p, `${p}%`, c])];
   const box = el('ol', { className: `steps ${k}`, ariaLabel: 'Colors on this map' }, ...all.map(([p, t, c]) => { const li = el('li', { textContent: t, className: `${p === n ? 'here' : ''}${c ? ' on' : ''}` }); if (c) li.style.background = c; return li; }));
   return box;
