@@ -20,11 +20,11 @@ const strip_ = (stops, lo, hi) => `linear-gradient(90deg, ${stops.filter(s => s[
 /* ---------- the views ---------- */
 const JET = 'https://www.noaa.gov/jetstream/', said = (q, u, who) => ({ q, u, who });
 const VIEWS = {
-  rain: { name: 'Rain', learn: 'r-rain', short: 'Rain', pro: 'Reflectivity', prod: 'N0B', scale: [RAIN, 0, 75, [[10, 'Very light'], [30, 'Light'], [43, 'Moderate', 1], [55.5, 'Heavy'], [75, 'Extreme']]], says: [said('Generally speaking, the higher the reflectivity, the heavier the precipitation. However, this is not always the case, and care must be taken not to discount lower reflectivity values in certain circumstances.', JET + 'reflectivity')], more: 'Heavy can mean heavy rain or some hail.' },
+  rain: { name: 'Rain', learn: 'r-rain', short: 'Rain', pro: 'Light to heavy (reflectivity)', prod: 'N0B', scale: [RAIN, 0, 75, [[10, 'Very light'], [30, 'Light'], [43, 'Moderate', 1], [55.5, 'Heavy'], [75, 'Extreme']]], says: [said('Generally speaking, the higher the reflectivity, the heavier the precipitation. However, this is not always the case, and care must be taken not to discount lower reflectivity values in certain circumstances.', JET + 'reflectivity')], more: 'Heavy can mean heavy rain or some hail.' },
   wind: { name: 'Velocity', learn: 'r-velocity', short: 'Velocity', pro: 'Wind toward and away from the radar', prod: 'N0G', site: true, scale: [WIND, -100, 100, [[-100, '100 mph toward'], [0, '0'], [100, '100 mph away']]], says: [said('By convention, green colors indicate winds blowing toward the radar and velocity values are negative. Red colors indicate winds blowing away from the radar and velocity values are positive.', JET + 'velocity'), said('The very bright inbound/outbound couplet is a common feature indicative of a possible tornado. We say \u201cpossible\u201d because the radar doesn\u2019t actually detect tornadoes.', JET + 'velocity')], more: 'Purple spots are places where this radar can\u2019t tell the speed.' },
-  srv: { name: 'Storm Relative Velocity', learn: 'r-srv', short: 'SRV', pro: 'Wind with the storm\u2019s movement taken out', prod: 'N0G', site: true, scale: [WIND, -100, 100, [[-100, '100 mph toward'], [0, '0'], [100, '100 mph away']]], says: [said('The storm relative velocity product subtracts out the fast storm motion and shows the winds relative to the storm.', JET + 'velocity'), said('The very bright inbound/outbound couplet is a common feature indicative of a possible tornado. We say \u201cpossible\u201d because the radar doesn\u2019t actually detect tornadoes.', JET + 'velocity')], more: 'Purple spots are places where this radar can\u2019t tell the speed.' },
-  cc: { name: 'CC', learn: 'r-cc', short: 'CC', pro: 'Correlation coefficient', prod: 'N0C', site: true, scale: [CC, .5, 1.05, [[.5, 'Mixed shapes'], [.8, '0.80'], [.97, '0.97', 1], [1.05, 'Alike']]], says: [said('Essentially, Correlation Coefficient shows how similar the targets are that are being sampled.', JET + 'dual-polarization'), said('This drop in CC must be co-located with a strong velocity couplet in order to be classified as a tornado debris signature. If they are not co-located, then a tornado cannot be confirmed.', JET + 'dual-polarization'), said('While CC can be used to confirm a tornado, it does not predict tornadoes before they occur.', JET + 'dual-polarization')], more: 'High is all rain or all snow. Hail and rain mixed with snow are lower. Birds, bugs and smoke are the lowest. It only shows here where there\u2019s rain on the radar.' },
-  total: { name: 'Rain totals', learn: 'r-rain', short: 'Totals', pro: 'Storm total', prod: 'DTA', site: true, still: true, scale: [TOTAL, .1, 15, [[.1, '0.1 in.'], [2, '2', 1], [4, '4'], [6, '6'], [9, '9'], [12, '12', 1], [15, '15 in.']]], says: [], more: 'This is the radar\u2019s estimate of how much rain has fallen since the count began. A rain gauge can read more or less.' }
+  srv: { name: 'Storm Relative Velocity', learn: 'r-srv', short: 'SRV', pro: 'Wind, minus the storm\u2019s movement', prod: 'N0G', site: true, scale: [WIND, -100, 100, [[-100, '100 mph toward'], [0, '0'], [100, '100 mph away']]], says: [said('The storm relative velocity product subtracts out the fast storm motion and shows the winds relative to the storm.', JET + 'velocity'), said('The very bright inbound/outbound couplet is a common feature indicative of a possible tornado. We say \u201cpossible\u201d because the radar doesn\u2019t actually detect tornadoes.', JET + 'velocity')], more: 'Purple spots are places where this radar can\u2019t tell the speed.' },
+  cc: { name: 'CC', learn: 'r-cc', short: 'CC', pro: 'How alike the shapes are', prod: 'N0C', site: true, scale: [CC, .5, 1.05, [[.5, 'Mixed shapes'], [.8, '0.80'], [.97, '0.97', 1], [1.05, 'Alike']]], says: [said('Essentially, Correlation Coefficient shows how similar the targets are that are being sampled.', JET + 'dual-polarization'), said('This drop in CC must be co-located with a strong velocity couplet in order to be classified as a tornado debris signature. If they are not co-located, then a tornado cannot be confirmed.', JET + 'dual-polarization'), said('While CC can be used to confirm a tornado, it does not predict tornadoes before they occur.', JET + 'dual-polarization')], more: 'High is all rain or all snow. Hail and rain mixed with snow are lower. Birds, bugs and smoke are the lowest. It only shows here where there\u2019s rain on the radar.' },
+  total: { name: 'Rain totals', learn: 'r-rain', short: 'Totals', pro: 'Estimated inches so far', prod: 'DTA', site: true, still: true, scale: [TOTAL, .1, 15, [[.1, '0.1 in.'], [2, '2', 1], [4, '4'], [6, '6'], [9, '9'], [12, '12', 1], [15, '15 in.']]], says: [], more: 'This is the radar\u2019s estimate of how much rain has fallen since the count began. A rain gauge can read more or less.' }
 };
 let view = 'rain', site = SITES[0], pickedSite = false, close = false, frames = [], shown = 0, timer = 0, turn = 0;
 
@@ -105,7 +105,7 @@ function show(i) {
 function clearFrames() { stop_(); for (let i = 0; i < STEPS; i++) if (map.getLayer('r' + i)) { map.removeLayer('r' + i); map.removeSource('r' + i); } frames.forEach(f => f.url?.then?.(u => u.startsWith('blob:') && URL.revokeObjectURL(u)).catch(() => {})); frames = []; }
 const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? 'just now' : `${m} minute${m === 1 ? '' : 's'} ago`; };
 function tell(problem) {
-  const V = VIEWS[view], f = frames[shown], w = $('p-when'); $('p-name').textContent = V.name;
+  const V = VIEWS[view], f = frames[shown], w = $('p-when'); $('p-name').textContent = V.name; $('p-what').textContent = V.pro;
   $('p-from').textContent = single() ? `${site.name} radar${place ? `, ${mi(miles(site.c, place.c))} from ${place.mid}` : ''}` : 'All radars blended';
   const old = f && shown === frames.length - 1 && Date.now() - f.t > OLD; w.className = problem || old ? 'old' : '';
   w.textContent = problem || (f ? old ? `This radar is ${ago(f.t).replace(' ago', ' old')}` : `${clock(f.t)}, ${ago(f.t)}` : 'Getting the radar');
@@ -122,9 +122,9 @@ async function start_(quiet) {
     live.radar = view;
   } catch (e) { console.warn('Radar failed', e); if (quiet) { if (mine_ === turn) tell(); return; } if (mine_ === turn) tell('This radar won\u2019t load right now'); live.radar = 'failed'; }
 }
-function stop_() { clearTimeout(timer); timer = 0; $('play').classList.remove('on'); $('play').setAttribute('aria-label', 'Play the last hour'); }
+function stop_() { clearTimeout(timer); timer = 0; $('play').classList.remove('on'); $('play').setAttribute('aria-label', 'Play the last hour'); $('play-text').textContent = 'Play'; }
 async function play_() {
-  if (timer) { stop_(); return; } const mine_ = turn; if (frames.length < 2) return; timer = -1; $('play').classList.add('on'); $('play').setAttribute('aria-label', 'Pause');
+  if (timer) { stop_(); return; } const mine_ = turn; if (frames.length < 2) return; timer = -1; $('play').classList.add('on'); $('play').setAttribute('aria-label', 'Pause'); $('play-text').textContent = 'Pause';
   let n = 0; $('at-text').textContent = 'Loading'; const kept = await Promise.all(frames.map((_, i) => load(i, mine_).then(() => { n++; return true; }, () => false))); if (mine_ !== turn || !timer) return; if (n < 2) { stop_(); show(shown); return; }
   const step = () => { let i = shown; do i = (i + 1) % frames.length; while (!kept[i]); show(i); timer = setTimeout(step, i === frames.length - 1 ? 1500 : 420); }; step();
 }
@@ -134,12 +134,18 @@ function dress() {
   const V = VIEWS[view], box = $('scale'); $('loop').hidden = !!V.still; $('since').hidden = !V.still; $('since').textContent = '';
   document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
   { const [s, lo, hi, marks] = V.scale, b = el('div', { className: 'bar' }), ol = el('ol'); b.style.background = strip_(s, lo, hi); for (const [v, t, extra] of marks) { const li = el('li', { textContent: t, className: extra ? 'extra' : '' }); li.style.left = (v - lo) / (hi - lo) * 100 + '%'; ol.append(li); } box.replaceChildren(b, ol); }
-  const pick = el('label', {}, 'Radar', el('select', { id: 'pick', onchange: e => { close = view === 'rain' ? !!e.target.value : close; e.target.value ? useSite(SITES.find(s => s.id === e.target.value), true) : start_(); } }, ...(view === 'rain' ? [el('option', { value: '', textContent: 'All radars blended', selected: !close })] : []), ...SITES.map(s => el('option', { value: s.id, textContent: s.name + (place && s === nearest() ? ' (closest)' : ''), selected: single() && s === site }))));
-  $('read').replaceChildren(el('h2', { textContent: `Reading ${/^(CC|Storm)/.test(V.name) ? V.name : V.name.toLowerCase()}` }), ...V.says.map(x => el('blockquote', {}, el('p', { textContent: x.q }))), ...(view === 'srv' ? [el('p', { id: 'moving' })] : []), el('p', { textContent: V.more }), ...(V.says.length ? [el('p', { className: 'fine' }, 'Quotes: ', el('a', { href: V.says[0].u, textContent: 'JetStream, the National Weather Service\u2019s online weather school' }), '.')] : []), pick, el('p', { className: 'more' }, el('a', { href: 'basics.html#' + V.learn, textContent: 'Learn to read radar, step by step' })));
-  for (const d of dots) { d.getElement().hidden = !single(); d.getElement().setAttribute('aria-pressed', d.s === site); }
+  $('read').replaceChildren(el('h2', { textContent: `Reading ${/^(CC|Storm)/.test(V.name) ? V.name : V.name.toLowerCase()}` }), ...V.says.map(x => el('blockquote', {}, el('p', { textContent: x.q }))), ...(view === 'srv' ? [el('p', { id: 'moving' })] : []), el('p', { textContent: V.more }), ...(V.says.length ? [el('p', { className: 'fine' }, 'Quotes: ', el('a', { href: V.says[0].u, textContent: 'JetStream, the National Weather Service\u2019s online weather school' }), '.')] : []), el('p', { className: 'more' }, el('a', { href: 'basics.html#' + V.learn, textContent: 'Learn to read radar, step by step' })));
+  radars();
 }
+/* The list of radars, closest to the town first. The same radars are on the map by name. */
+function radars() {
+  const by = place ? [...SITES].sort((a, b) => miles(a.c, place.c) - miles(b.c, place.c)) : SITES, one = s => el('option', { value: s.id, textContent: s.name, selected: single() && s === site }), group = (label, xs) => { const g = el('optgroup', { label }); g.append(...xs.map(one)); return g; };
+  $('pick').replaceChildren(...(view === 'rain' ? [el('option', { value: '', textContent: 'All radars', selected: !close })] : []), ...(place ? [group(`Closest to ${place.mid}`, by.slice(0, 1)), group('Other radars', by.slice(1))] : by.map(one)));
+  for (const d of dots) { d.getElement().setAttribute('aria-pressed', single() && d.s === site); }
+}
+$('pick').onchange = e => { const s = SITES.find(s => s.id === e.target.value); if (s) useSite(s, true); else { close = false; start_(); } };
 const nearest = () => place ? SITES.reduce((a, b) => miles(b.c, place.c) < miles(a.c, place.c) ? b : a) : SITES[0];
-function useSite(s, byHand) { site = s; pickedSite = byHand; start_(); if (byHand && !map.getBounds().contains(s.c)) map.easeTo({ center: s.c }); }
+function useSite(s, byHand) { site = s; if (byHand && view === 'rain') close = true; pickedSite = byHand; start_(); if (byHand && !map.getBounds().contains(s.c)) map.easeTo({ center: s.c }); }
 function useView(v) { view = v; start_(); }
 
 /* ---------- the map ---------- */
@@ -166,15 +172,19 @@ function build() {
   map.addLayer({ id: 'warn-edge', type: 'line', source: 'warn', layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 6 } }, UNDER);
   map.addLayer({ id: 'warn-line', type: 'line', source: 'warn', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 3.2 } }, UNDER);
   UNDER = map.getLayer('highway_motorway_inner') ? 'highway_motorway_inner' : 'county-line';
-  dots = SITES.map(s => { const b = el('button', { type: 'button', className: 'site-dot', textContent: s.id, title: `${s.name} radar`, onclick: e => { e.stopPropagation(); useSite(s, true); } }); b.setAttribute('aria-label', `Use the ${s.name} radar`); const m = new maplibregl.Marker({ element: b }).setLngLat(s.c).addTo(map); m.s = s; return m; });
-  drawWarnings(); aim(true); start_();
+  dots = SITES.map(s => { const b = el('button', { type: 'button', className: 'site-dot', title: `Use the ${s.name} radar (${s.id})`, onclick: e => { e.stopPropagation(); useSite(s, true); } }, el('span', { textContent: s.name })); b.setAttribute('aria-label', `Use the ${s.name} radar`); const m = new maplibregl.Marker({ element: b }).setLngLat(s.c).addTo(map); m.s = s; return m; });
+  /* Zoomed out on a phone, the names would cover the storms, so only the picked radar keeps its name. */
+  const names = () => $('map').classList.toggle('far', innerWidth <= 800 && map.getZoom() < 6.7); map.on('zoom', names); map.on('resize', names);
+  drawWarnings(); aim(true); names(); start_();
+  /* The map credits fold into their (i) button on a phone, so they don't cover the storms. */
+  if (innerWidth <= 800) setTimeout(() => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'), 5000);
 }
 function drawWarnings() {
   const on = RANK.filter(e => current().some(a => a.geometry && a.properties.event === e)); $('p-warn').replaceChildren(...on.map(e => { const i = el('i'); i.style.borderColor = TINTS[e]; return el('li', {}, i, e); }));
   if (!map?.getSource('warn')) return;
   map.getSource('warn').setData({ type: 'FeatureCollection', features: current().filter(a => a.geometry && TINTS[a.properties.event]).sort((a, b) => RANK.indexOf(b.properties.event) - RANK.indexOf(a.properties.event)).map(a => ({ type: 'Feature', properties: { color: TINTS[a.properties.event] }, geometry: a.geometry })) });
 }
-function aim(fast) { if (place) { setPin(place.c); map.easeTo({ center: place.c, zoom: innerWidth <= 800 ? 7.1 : 7.9, duration: fast ? 0 : 900 }); } else map.fitBounds(BOUNDS, { padding: 24, duration: 0 }); }
+function aim(fast) { if (place) { setPin(place.c); map.easeTo({ center: place.c, zoom: innerWidth <= 800 ? 7.1 : 7.9, offset: innerWidth <= 800 ? [0, 48] : [0, 0], duration: fast ? 0 : 900 }); /* on a phone, clear of the box in the corner */ } else map.fitBounds(BOUNDS, { padding: 24, duration: 0 }); }
 function onAlerts() { drawWarnings(); strip(); }
 function onRisk() { }
 function chooseTown(t) { place = asPlace(t); $('q').value = place.mid; remember(t.s); if (!pickedSite) site = nearest(); strip(); if (map?.getSource('county')) { aim(); start_(); } }
@@ -183,9 +193,9 @@ $('views').append(...Object.entries(VIEWS).map(([k, V]) => { const i = el('i'), 
 $('play').onclick = play_;
 $('at').oninput = async e => { const i = +e.target.value, mine_ = turn; stop_(); if (!frames[i]) return; $('at-text').textContent = clock(frames[i].t); try { await load(i, mine_); if (mine_ === turn && +$('at').value === i) show(i); } catch { } };
 setupSearch();
-/* On a phone the map takes what's left under the header and the red strip. */
-const fit = () => document.body.style.setProperty('--used', document.querySelector('.site').offsetHeight + $('strip').offsetHeight + 'px');
-new ResizeObserver(() => { fit(); map?.resize(); }).observe($('strip')); addEventListener('resize', fit); fit();
+/* On a phone the map takes what's left between the two choices on top and the buttons at the bottom. */
+const fit = () => document.body.style.setProperty('--used', ['.site', '#strip', '.top', '#views'].reduce((h, s) => h + document.querySelector(s).offsetHeight, 0) + 'px');
+const sized = new ResizeObserver(() => { fit(); map?.resize(); }); for (const s of ['#strip', '.top', '#views']) sized.observe(document.querySelector(s)); addEventListener('resize', fit); fit();
 (async () => {
   const asked = new URLSearchParams(location.search).get('view'); close = new URLSearchParams(location.search).has('close'); if (VIEWS[asked]) view = asked; dress();
   startMap(() => { }, build); map.cooperativeGestures.disable();

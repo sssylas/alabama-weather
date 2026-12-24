@@ -178,7 +178,7 @@ function inside(p, a, how = '') {
   if (places) out.push(fold(`${k} places`, 'Places named in it', false, el('p', { textContent: `${places}.` })));
   const { senderName, sent, description, instruction, headline } = a.properties;
   out.push(fold(`${k} text`, 'Full official text', false, el('p', { className: 'raw', textContent: unwrap([description, instruction].filter(Boolean).join('\n\n') || headline || '') })));
-  const at = new Date(sent), foot = el('p', { className: 'fine', textContent: `From ${(senderName || 'the National Weather Service').replace(/^NWS (.+) [A-Z]{2}$/, 'the Weather Service in $1')}, ${clock(at)}${dayKey(at) === dayKey(new Date()) ? '' : ` ${fmt(at, { weekday: 'long' })}`}.` });
+  const at = new Date(sent), foot = el('p', { className: 'fine', textContent: `From ${(senderName || 'the National Weather Service').replace(/^NWS (.+) [A-Z]{2}$/, 'the Weather Service in $1')}, ${clock(at)}${dayKey(at) === dayKey(new Date()) ? '' : ` ${fmt(at, { weekday: 'long' })}, ${dateOf(at)}`}.` });
   if (EVENTS[a.properties.event] && map) out.push(el('button', { type: 'button', textContent: 'Show it on the map', onclick: () => showWarning(a) }));
   out.push(foot);
   return out;

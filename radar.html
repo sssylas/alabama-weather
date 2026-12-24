@@ -11,7 +11,7 @@
 <link rel="icon" href="data/icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=eb6d294d">
+<link rel="stylesheet" href="style.css?v=3b669d27">
 </head>
 <body class="app radar">
 <header class="site">
@@ -30,12 +30,14 @@
     <div class="top">
       <h1>Radar</h1>
       <form id="search" role="search" autocomplete="off">
-        <label for="q" class="sr">Alabama town</label>
+        <label for="q">Your town</label>
         <input id="q" type="text" placeholder="Type your town" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" enterkeyhint="search" spellcheck="false">
         <ul id="hits" role="listbox" aria-label="Matching towns" hidden></ul>
       </form>
+      <div id="which"><label for="pick">Which radar</label><select id="pick"></select></div>
       <p id="note" role="status"></p>
     </div>
+    <h2 id="see">What to show</h2>
     <div id="views" role="group" aria-label="Radar views"></div>
     <article id="read"></article>
     <footer>
@@ -47,11 +49,11 @@
   </section>
   <section id="mapwrap" aria-label="Radar map">
     <div id="map"></div>
-    <div id="plate"><h2 id="p-name"></h2><p id="p-when" role="status"></p><p id="p-from"></p><ul id="p-warn"></ul></div>
+    <div id="plate"><h2 id="p-name"></h2><p id="p-what"></p><p id="p-when" role="status"></p><p id="p-from"></p><ul id="p-warn"></ul></div>
     <div id="dock">
       <div id="scale"></div>
       <div id="loop">
-        <button type="button" id="play" aria-label="Play the last hour"></button>
+        <button type="button" id="play" aria-label="Play the last hour"><i aria-hidden="true"></i><span id="play-text">Play</span></button>
         <input type="range" id="at" min="0" max="8" value="8" aria-label="Time">
         <output id="at-text"></output>
       </div>
@@ -60,8 +62,8 @@
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
-<script src="core.js?v=7cde76da"></script>
+<script src="core.js?v=1aaa8133"></script>
 <script src="nexrad.js?v=e2f4c98c"></script>
-<script src="radar.js?v=3b95a997"></script>
+<script src="radar.js?v=1abb880f"></script>
 </body>
 </html>

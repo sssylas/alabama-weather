@@ -107,10 +107,12 @@ function stateArt(svg, w, h, co = [], c = null, dot = 5) {
 const fmt = (d, o) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', ...o }).format(d);
 const clock = d => fmt(d, { hour: 'numeric', minute: '2-digit' });
 const dayKey = d => fmt(d, { year: 'numeric', month: '2-digit', day: '2-digit' });
+/* Every day comes with its date, so nobody has to work out which Thursday it is. */
+const dateOf = (d, month = 'long') => fmt(d, { month, day: 'numeric' });
 const until = d => {
-  if (clock(d) === '12:00 AM') { const n = new Date(d - 6e4); return `midnight ${dayKey(n) === dayKey(new Date()) ? 'tonight' : fmt(n, { weekday: 'long' }) + ' night'}`; }
+  if (clock(d) === '12:00 AM') { const n = new Date(d - 6e4); return `midnight ${dayKey(n) === dayKey(new Date()) ? 'tonight' : `${fmt(n, { weekday: 'long' })} night, ${dateOf(n, 'short')}`}`; }
   const c = clock(d) === '12:00 PM' ? 'noon' : clock(d);
-  return dayKey(d) === dayKey(new Date()) ? c : `${fmt(d, { weekday: 'long' })} at ${c}`;
+  return dayKey(d) === dayKey(new Date()) ? c : `${fmt(d, { weekday: 'long' })}, ${dateOf(d, 'short')} at ${c}`;
 };
 const spcTime = s => new Date(Date.UTC(+s.slice(0, 4), s.slice(4, 6) - 1, +s.slice(6, 8), +s.slice(8, 10), +s.slice(10, 12)));
 function dayName(d) {

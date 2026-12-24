@@ -82,9 +82,9 @@ function renderToday() {
   if ($('status').className === 'warning') return swap('today', []);
   const days = [0, 1, 2].map(dayInfo), n = i => days[i].r?.n || 0, later = n(2) > n(1) ? 2 : 1;
   const line = i => {
-    const d = days[i], risk = !d.t ? (live.riskTried ? 'Storm outlook can\'t be checked right now' : 'Checking the storm outlook…') : !d.r ? 'No storm area in the outlook' : d.r.n ? `${d.r.name} risk, level\u00a0${d.r.n}\u00a0of\u00a05` : 'General thunderstorm area, not a severe risk area';
+    const d = days[i], risk = !d.t ? (live.riskTried ? 'Storm outlook can\'t be checked right now' : 'Checking the storm outlook…') : !d.r ? 'No severe storm risk in the outlook' : d.r.n ? `${d.r.name} risk, level\u00a0${d.r.n}\u00a0of\u00a05` : 'General thunderstorm area, not a severe risk area';
     const i5 = el('i', { textContent: n(i) || '\u2013', className: n(i) ? 'on' : '' }); i5.setAttribute('aria-hidden', 'true'); if (n(i)) i5.style.background = COLORS[n(i)];
-    return el('p', {}, i5, el('span', {}, el('b', { textContent: `${d.name}: ` }), risk));
+    return el('p', {}, i5, el('span', {}, el('b', { textContent: `${d.dated}: ` }), risk));
   };
   swap('today', [line(0), ...(n(later) > n(0) ? [line(later)] : [])]);
 }
@@ -234,11 +234,11 @@ function key() {
     $('key').replaceChildren(...(shown.length ? shown.map(e => item(EVENTS[e], e)) : [say(Date.now() - live.alertsAt < STALE ? 'None in the state right now' : 'Can\'t check right now')]));
     return;
   }
-  const fs = outlookAreas(), name = el('li', { className: 'when', textContent: dayInfo(day).name });
+  const fs = outlookAreas(), name = el('li', { className: 'when', textContent: dayInfo(day).dated });
   const rows = !fs ? [say(live.riskTried && (k === 'cat' || live.threatTried) ? 'Can\'t check right now' : 'Checking…')]
     : k === 'cat' ? Object.values(LEVELS).map(([n, t]) => item(COLORS[n], `${n} ${t}`))
     : [...fs.filter(f => f.properties.n).sort((a, b) => a.properties.n - b.properties.n).map(f => item(f.properties.color, `${f.properties.n}%`)), ...(fs.some(f => f.properties.big) ? [item('', 'Intensity level', 'stripes')] : [])];
-  $('key').replaceChildren(name, ...(rows.length ? rows : [say(`Under ${KINDS[k].min}% everywhere`)]));
+  $('key').replaceChildren(name, ...(rows.length ? rows : [say('No risk areas on this map')]));
 }
 function toggle() {
   drawRisk();

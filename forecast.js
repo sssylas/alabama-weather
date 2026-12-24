@@ -11,7 +11,7 @@ const PARTS = [
 ];
 /* The Weather Service's forecast answers with an error now and then, and is usually fine a moment later. */
 const twice = url => getJSON(url).catch(() => new Promise(r => setTimeout(r, 2000)).then(() => getJSON(url)));
-const weekday = d => dayKey(d) === dayKey(new Date()) ? '' : ` ${fmt(d, { weekday: 'long' })}`;
+const weekday = d => dayKey(d) === dayKey(new Date()) ? '' : ` ${fmt(d, { weekday: 'long' })}, ${dateOf(d)}`;
 
 /* ---------- what the forecasters say ---------- */
 /* The "Key Messages" at the top of each office's forecast discussion. The words stay the same. Only the line breaks go, and times turn into Central. */
@@ -100,11 +100,13 @@ async function loadTown(p) {
 function renderForecast() {
   const p = place, spot = townFor(p), f = p.forecast && Date.now() - p.forecast.at < DAY ? p.forecast : null, [now, ...rest] = f ? f.list.filter(x => new Date(x.endTime) > new Date()) : [];
   const temp = x => el('strong', {}, el('small', { textContent: x.isDaytime ? 'High ' : 'Low ' }), `${x.temperature}°`);
-  const rows = xs => el('ul', { className: 'next' }, ...xs.map(x => el('li', {}, el('b', { textContent: x.name }), el('span', { textContent: x.shortForecast }), temp(x))));
+  /* The Weather Service names each part of the week, and we put its date under it. "Tonight" and "Christmas Day" get the weekday too. */
+  const date = x => { const d = new Date(x.startTime), w = fmt(d, { weekday: 'long' }); return el('small', { textContent: x.name.includes(w) ? dateOf(d) : x === now ? `${w}, ${dateOf(d)}` : `${w.slice(0, 3)}, ${dateOf(d, 'short')}` }); };
+  const rows = xs => el('ul', { className: 'next' }, ...xs.map(x => el('li', {}, el('span', {}, el('b', { textContent: x.name }), date(x)), el('span', { textContent: x.shortForecast }), temp(x))));
   swap('forecast', [
     el('header', {}, el('h2', { textContent: `Forecast for ${spot.n}${p.town ? '' : ', the closest town'}` }), el('a', { href: `https://forecast.weather.gov/MapClick.php?lat=${spot.c[1].toFixed(4)}&lon=${spot.c[0].toFixed(4)}`, textContent: 'National Weather Service' })),
     ...(now ? [
-      el('article', { className: 'first' }, el('div', {}, el('h3', { textContent: now.name }), temp(now)), el('p', { textContent: now.detailedForecast || now.shortForecast })),
+      el('article', { className: 'first' }, el('div', {}, el('h3', {}, now.name, date(now)), temp(now)), el('p', { textContent: now.detailedForecast || now.shortForecast })),
       rows(rest.slice(0, 4)), rest.length > 4 ? fold('week', 'The rest of the week', false, rows(rest.slice(4))) : '',
       el('p', { className: 'fine', textContent: `Updated ${clock(f.at)}${weekday(f.at)}, Central time.` })
     ] : [el('p', { textContent: p.asked ? 'The forecast can\'t be checked right now. Trying again every minute.' : 'Getting the forecast…' })])

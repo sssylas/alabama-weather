@@ -5,10 +5,10 @@ const THREAT = (d, k) => `https://www.spc.noaa.gov/products/outlook/day${d}otlk_
 /* What each percentage is the chance of (what) comes from the legend on the Storm Prediction Center's own maps: "Probability of a tornado within
    25 miles of a point", "damaging thunderstorm winds or wind gusts of 50 knots or higher" (58 mph), "one inch diameter hail or larger". */
 const KINDS = {
-  torn: { name: 'Tornado', area: 'tornado', min: 2, what: 'a tornado', top: 3 },
-  wind: { name: 'Damaging wind', area: 'damaging wind', min: 5, what: 'damaging thunderstorm winds, or gusts of 58 mph or higher', top: 3 },
-  hail: { name: 'Large hail', area: 'large hail', min: 5, what: 'hail 1 inch across or larger', top: 2 },
-  prob: { name: 'Any severe weather', area: 'severe weather', min: 5, what: 'severe weather: a tornado, damaging wind or large hail', top: 2 }
+  torn: { name: 'Tornado', area: 'tornado', what: 'a tornado', top: 3 },
+  wind: { name: 'Damaging wind', area: 'damaging wind', what: 'damaging thunderstorm winds, or gusts of 58 mph or higher', top: 3 },
+  hail: { name: 'Large hail', area: 'large hail', what: 'hail 1 inch across or larger', top: 2 },
+  prob: { name: 'Any severe weather', area: 'severe weather', what: 'severe weather: a tornado, damaging wind or large hail', top: 2 }
 };
 const DAYS = [['torn', 'wind', 'hail'], ['torn', 'wind', 'hail'], ['prob']];
 /* The Storm Prediction Center's own definitions, word for word. Don't reword them.
@@ -119,8 +119,9 @@ function sitsLevel(p, fs, r) {
 function means(p, k, x, r) {
   const b = el('b', { textContent: 'What this means: ' });
   if (k === 'cat') return r ? el('p', { className: 'means' }, b, el('q', { textContent: SAYS[r.n] })) : '';
-  const { min, what } = KINDS[k];
-  return el('p', { className: 'means' }, b, `Within 25 miles of ${x.t.part ? `that part of ${p.mid}` : p.mid}, there is ${x.n ? `a ${x.n}%` : `less than a ${min}%`} chance of ${what}.`);
+  const { what, area } = KINDS[k];
+  if (!x.n) return el('p', { className: 'means' }, b, `No Risk. The Storm Prediction Center hasn't drawn a ${area} risk area for ${p.mid} that day.`);
+  return el('p', { className: 'means' }, b, `Within 25 miles of ${x.t.part ? `that part of ${p.mid}` : p.mid}, there is a ${x.n}% chance of ${what}.`);
 }
 
 /* ---------- the storm maps ---------- */
@@ -199,7 +200,7 @@ function stormMap(p, k, fs, r, says, j) {
 /* The colors on a map, lowest to highest, with the town's own step boxed. */
 function steps(k, fs, n) {
   const all = k === 'cat' ? [[0, 'None', ''], ...COLORS.slice(1).map((c, i) => [i + 1, String(i + 1), c])]
-    : [[0, `Under ${KINDS[k].min}%`, ''], ...[...new Map(fs.filter(pctOf).map(f => [pctOf(f), color(f.properties.fill, '#c5a392')]))].sort((a, b) => a[0] - b[0]).map(([p, c]) => [p, `${p}%`, c])];
+    : [[0, 'No Risk', ''], ...[...new Map(fs.filter(pctOf).map(f => [pctOf(f), color(f.properties.fill, '#c5a392')]))].sort((a, b) => a[0] - b[0]).map(([p, c]) => [p, `${p}%`, c])];
   const box = el('ol', { className: `steps ${k}`, ariaLabel: 'Colors on this map' }, ...all.map(([p, t, c]) => { const li = el('li', { textContent: t, className: `${p === n ? 'here' : ''}${c ? ' on' : ''}` }); if (c) li.style.background = c; return li; }));
   return box;
 }
@@ -212,7 +213,8 @@ function dayInfo(i) {
   const ends = [0, 1, 2].map(j => { const t = about(live.risk[j]); return t && Date.now() - live.riskAt[j] < FRESH ? +spcTime(t.EXPIRE) : 0; });
   const first = ends[0] > Date.now() ? ends[0] : +next, to = new Date(first + i * 24 * HOUR), j = ends.indexOf(+to), noon = new Date(to - 18 * HOUR);
   const t = j < 0 ? null : about(live.risk[j]);
-  return { j, t, to, from: new Date(to - 24 * HOUR), name: !i && dayKey(noon) !== dayKey(new Date()) ? (noon < new Date() ? 'Tonight' : dayName(noon)) : dayName(noon), r: t && place && riskFor(place, live.risk[j]) };
+  const night = !i && noon < new Date() && dayKey(noon) !== dayKey(new Date()), name = night ? 'Tonight' : dayName(noon), date = night ? `until ${fmt(to, { hour: 'numeric' })}` : dateOf(noon, 'short');
+  return { j, t, to, from: new Date(to - 24 * HOUR), name, date, dated: night ? name : `${name}, ${date}`, r: t && place && riskFor(place, live.risk[j]) };
 }
 /* One kind of map for one day: its areas (fs), and the town's number on it (n). A null fs means it can't be checked. */
 function readMap(d, k) {
@@ -228,14 +230,14 @@ function pickDay(i) { day = i; renderStorms(); drawRisk(); }
 function number(k, d, x) {
   const words = t => el('strong', { className: 'words', textContent: t });
   if (!d.t || !x.fs) return words((k === 'cat' ? live.riskTried : live.threatTried) ? 'Can\'t check' : 'Checking…');
-  if (k === 'cat') return x.n ? el('strong', { className: 'level' }, el('b', { textContent: d.r.name }), ' ', el('small', { textContent: `${x.n} of 5` })) : words(d.r ? 'Thunder\u00adstorm area' : 'No storm area');
-  return x.n ? el('strong', { textContent: `${x.n}%` }) : el('strong', { className: 'under' }, el('small', { textContent: 'Under' }), ' ', el('b', { textContent: `${KINDS[k].min}%` }));
+  if (k === 'cat') return x.n ? el('strong', { className: 'level' }, el('b', { textContent: d.r.name }), ' ', el('small', { textContent: `${x.n} of 5` })) : words(d.r ? 'Thunder\u00adstorm area' : 'No Risk');
+  return x.n ? el('strong', { textContent: `${x.n}%` }) : words('No Risk');
 }
 const paint = (k, x) => { const f = x.n && k !== 'cat' && x.fs.find(f => pctOf(f) === x.n); return !x.n ? '' : k === 'cat' ? COLORS[x.n] : color(f.properties.fill, '#c5a392'); };
 /* Every day across the top, every threat down the side. Day 3 has one number for all three threats. */
 function chart(days) {
   const head = days.map((d, i) => {
-    const b = el('button', { type: 'button', textContent: d.name, onclick: () => { pickDay(i); $('chart').querySelectorAll('thead button')[i].focus(); } });
+    const b = el('button', { type: 'button', onclick: () => { pickDay(i); $('chart').querySelectorAll('thead button')[i].focus(); } }, d.name, el('small', { textContent: d.date }));
     b.setAttribute('aria-pressed', i === day);
     return el('th', { scope: 'col' }, b);
   });
@@ -266,9 +268,10 @@ function renderStorms() {
   if (now === drawn) return;
   drawn = '';
   $('chart').replaceChildren(chart(days));
+  $('none').hidden = !/No Risk/.test($('chart').textContent);
   $('later').hidden = !late;
   $('later').textContent = late ? `This outlook starts at ${clock(spcTime(d.t.VALID))}. Before then, go by the watches and warnings above.` : '';
-  $('maps-day').textContent = `${d.name}'s storm risk`;
+  $('maps-day').replaceChildren(`${d.name}'s storm risk`, el('small', { textContent: `${fmt(new Date(d.to - 18 * HOUR), { weekday: 'long' })}, ${dateOf(new Date(d.to - 18 * HOUR))}` }));
   /* One map, since four at once confused people. The rest are a tap away. Every quote here is the Storm Prediction Center's own words. */
   const striped = kinds.some(k => areasOf(d.j, k)?.some(bigOf));
   $('maps').replaceChildren(...(d.t ? [
@@ -279,8 +282,8 @@ function renderStorms() {
   $('more').replaceChildren(...(d.t ? [
     el('p', { className: 'fine', textContent: 'The levels and percentages are the Storm Prediction Center\'s. Flooding isn\'t included in them.' }),
     fold('said', 'Read the forecaster\'s summary', false, said ? el('p', {}, el('b', { textContent: `${d.name}'s forecast, for the whole country` }), el('q', { textContent: said })) : '', el('p', {}, el('a', { href: WORDS(d.j + 1), textContent: 'Full outlook at the Storm Prediction Center' }))),
-    el('p', { className: 'fine', textContent: `Storm Prediction Center outlook for ${day || late ? `${untilWord(d.from)} to ${untilWord(d.to)}` : `now until ${untilWord(d.to)}`}. Updated ${clock(spcTime(d.t.ISSUE))}${dayKey(spcTime(d.t.ISSUE)) === dayKey(new Date()) ? '' : ` ${fmt(spcTime(d.t.ISSUE), { weekday: 'long' })}`}, Central time.` })
+    el('p', { className: 'fine', textContent: `Storm Prediction Center outlook for ${day || late ? `${untilWord(d.from)} to ${untilWord(d.to)}` : `now until ${untilWord(d.to)}`}. Updated ${clock(spcTime(d.t.ISSUE))}${dayKey(spcTime(d.t.ISSUE)) === dayKey(new Date()) ? '' : ` ${fmt(spcTime(d.t.ISSUE), { weekday: 'long' })}, ${dateOf(spcTime(d.t.ISSUE))}`}, Central time.` })
   ] : []));
   drawn = now;
 }
-const untilWord = x => `${fmt(x, { weekday: 'long' })} ${fmt(x, { hour: 'numeric' })}`;
+const untilWord = x => `${fmt(x, { hour: 'numeric' })} ${fmt(x, { weekday: 'long' })}, ${dateOf(x)}`;
