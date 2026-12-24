@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#0f1a2c">
 <meta name="robots" content="noindex">
 <title>Live radar for Alabama</title>
-<meta name="description" content="Live radar for any Alabama town: rain, velocity, storm relative velocity, CC and rain totals, with current storm warnings drawn on the map.">
+<meta name="description" content="Live radar for any Alabama town: reflectivity, rain or snow, velocity, storm relative velocity, CC and rain totals, with current storm warnings drawn on the map.">
 <link rel="preconnect" href="https://tiles.openfreemap.org">
 <link rel="icon" href="data/icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=5522fdec">
+<link rel="stylesheet" href="style.css?v=8ffb676d">
 </head>
 <body class="app radar">
 <header class="site">
@@ -35,7 +35,7 @@
         <input id="q" type="text" placeholder="Type your town" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" enterkeyhint="search" spellcheck="false">
         <ul id="hits" role="listbox" aria-label="Matching towns" hidden></ul>
       </form>
-      <div id="which"><label for="pick">Which radar</label><select id="pick"></select></div>
+      <div id="which"><span id="which-word">Which radar</span><button type="button" id="pick" aria-expanded="false" aria-controls="picker" aria-labelledby="which-word pick-name"><span id="pick-name"></span></button></div>
       <p id="note" role="status"></p>
     </div>
     <h2 id="see">What to show</h2>
@@ -51,6 +51,7 @@
   <section id="mapwrap" aria-label="Radar map">
     <div id="map"></div>
     <div id="banner" hidden></div>
+    <div id="picker"><b>Tap a radar</b><button type="button" id="all">All radars</button><button type="button" id="nevermind">Cancel</button></div>
     <div id="plate"><h2 id="p-name"></h2><p id="p-what"></p><p id="p-when" role="status"></p><p id="p-from"></p><p id="p-here" role="status"></p><ul id="p-warn"></ul></div>
     <div id="dock">
       <div id="scale"></div>
@@ -66,6 +67,7 @@
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <script src="core.js?v=38b6009f"></script>
 <script src="nexrad.js?v=e2f4c98c"></script>
-<script src="radar.js?v=79fe3515"></script>
+<script src="sweep.js?v=699c192e"></script>
+<script src="radar.js?v=122b0885"></script>
 </body>
 </html>

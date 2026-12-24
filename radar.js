@@ -1,11 +1,15 @@
-/* Radar page. The blended rain comes as a picture from NOAA. Everything from a single radar is drawn here from the Weather Service's own files. */
+/* Radar page. All radars blended comes as a picture from NOAA. Everything from a single radar is drawn from the Weather Service's own files by sweep.js. */
 'use strict';
 const NOAA = l => `https://opengeo.ncep.noaa.gov/geoserver/conus/${l}/ows`, FILES = 'https://unidata-nexrad-level3.s3.amazonaws.com/';
 const STEPS = 9, MOST = 24, GAP = 7.5 * 6e4, MPH = 2.23694, OLD = 15 * 6e4;
 
 /* ---------- colors ---------- */
-/* NOAA's own rain colors, read off its key. */
-const RAIN = [[0, '#6f82b0'], [5, '#4a62a8'], [10, '#5fa0cf'], [15, '#56c9a8'], [20, '#36d63f'], [25, '#10c414'], [30, '#0d8a12'], [35, '#0f5a10'], [40, '#fce000'], [45, '#eab22c'], [49.9, '#ffb000'], [50, '#fb0000'], [55, '#a81010'], [59.9, '#b40000'], [60, '#ffffff'], [64, '#e07cf5'], [69.9, '#ff7dff'], [70, '#a000ff'], [75, '#6500c8']];
+/* NOAA's own colors for reflectivity. The one change: green turns straight to yellow at 40, where light becomes moderate. NOAA fades between them, which looks muddy up close. */
+const RAIN = [[0, '#6f82b0'], [5, '#4a62a8'], [10, '#5fa0cf'], [15, '#56c9a8'], [20, '#36d63f'], [25, '#10c414'], [30, '#0d9a14'], [35, '#0b7412'], [39.9, '#0a560f'], [40, '#ffe600'], [45, '#f2bd1c'], [49.9, '#ff9d00'], [50, '#fb0000'], [55, '#c40808'], [59.9, '#960000'], [60, '#ffffff'], [64, '#e07cf5'], [69.9, '#ff7dff'], [70, '#a000ff'], [75, '#6500c8']];
+/* Precipitation Depiction: one set of colors for each type, pale for light and strong for heavy. */
+const WET = [[0, '#c9f2c4'], [5, '#b4ecae'], [15, '#6fdc6c'], [25, '#22b52c'], [39.9, '#0a5f14'], [40, '#ffe600'], [49.9, '#ff9d00'], [50, '#fb0000'], [60, '#960000'], [75, '#5e0000']];
+const SNOW = [[0, '#e6f2ff'], [5, '#d3e8ff'], [15, '#94c5ff'], [25, '#4d95ff'], [35, '#2160e6'], [45, '#2a2fb8'], [60, '#2b1580'], [75, '#2b1580']];
+const HAIL = [[0, '#ffd0f7'], [30, '#ff9bee'], [50, '#ff3fdc'], [65, '#b800a8'], [75, '#7d0078']];
 const WIND = [[-140, '#f0a6ff'], [-110, '#8a1fc0'], [-90, '#1b2fd0'], [-70, '#25c4f0'], [-55, '#c9fbf3'], [-40, '#3dff3d'], [-20, '#00b400'], [-4, '#0b5a10'], [-1, '#6f7a70'], [1, '#7d6e70'], [4, '#6a0a0a'], [20, '#c00000'], [40, '#ff2a2a'], [55, '#ffb3cf'], [70, '#ffe08a'], [90, '#ff8a2a'], [110, '#b0480c'], [140, '#5a2408']];
 const CC = [[.2, '#7a7f8c'], [.5, '#2a2f9e'], [.7, '#3f6fe0'], [.799, '#53c7f0'], [.8, '#1fae4a'], [.88, '#b7e02a'], [.93, '#ffe000'], [.969, '#ff9a1a'], [.97, '#d8381e'], [.99, '#a01020'], [1.02, '#7a0c2c'], [1.05, '#5e0a3a']];
 const TOTAL = [[.1, '#8d949c'], [.5, '#5c8f96'], [1, '#00e5f0'], [1.5, '#00b4a8'], [2, '#10e010'], [3, '#1a8a1a'], [4, '#e41ae4'], [5, '#8a1f7a'], [6, '#2a2aff'], [7, '#ffee00'], [9, '#ff9a00'], [11, '#ff1a00'], [13, '#a80000'], [15, '#ffd9d9']];
@@ -19,7 +23,8 @@ const strip_ = (stops, lo, hi) => `linear-gradient(90deg, ${stops.filter(s => s[
 /* ---------- the views ---------- */
 const JET = 'https://www.noaa.gov/jetstream/', said = (q, u, who) => ({ q, u, who });
 const VIEWS = {
-  rain: { name: 'Rain', learn: 'r-what', short: 'Rain', pro: 'Light to heavy (reflectivity)', prod: 'N0B', scale: [RAIN, 0, 75, [[10, 'Very light'], [30, 'Light'], [43, 'Moderate', 1], [55.5, 'Heavy'], [75, 'Extreme']]], says: [said('Generally speaking, the higher the reflectivity, the heavier the precipitation. However, this is not always the case, and care must be taken not to discount lower reflectivity values in certain circumstances.', JET + 'reflectivity')], more: 'Heavy can mean heavy rain or some hail.' },
+  rain: { name: 'Reflectivity', learn: 'r-what', short: 'Reflectivity', pro: 'How hard it\u2019s falling', prod: 'N0B', scale: [RAIN, 0, 75, [[10, 'Very light'], [30, 'Light'], [43, 'Moderate', 1], [55.5, 'Heavy'], [75, 'Extreme']]], says: [said('Generally speaking, the higher the reflectivity, the heavier the precipitation. However, this is not always the case, and care must be taken not to discount lower reflectivity values in certain circumstances.', JET + 'reflectivity')], more: 'Heavy can mean heavy rain or some hail.' },
+  type: { name: 'Precipitation Depiction', learn: 'r-views', short: 'Precip type', pro: 'Is it rain, snow or hail?', prod: 'N0B', site: true, kinds: [['Rain', WET], ['Snow', SNOW], ['Hail', HAIL]], says: [said('First, it uses thresholds of surface temperature and wet-bulb temperature to determine the label of \u201csnow\u201d.', 'https://vlab.noaa.gov/web/wdtd/-/surface-precipitation-type-spt-', 'the National Weather Service\u2019s training page on this type map')], more: 'The shape and strength come from this one radar. NOAA picks between rain and snow from the temperature near the ground. Seeing snow here doesn\u2019t mean it\u2019s snowing at your house, because it can dry up on the way down. NOAA has no type for sleet or freezing rain, so ice can look like rain or snow here.' },
   wind: { name: 'Velocity', learn: 'r-velocity', short: 'Velocity', pro: 'Wind toward and away from the radar', prod: 'N0G', site: true, scale: [WIND, -100, 100, [[-100, '100 mph toward'], [0, '0'], [100, '100 mph away']]], says: [said('By convention, green colors indicate winds blowing toward the radar and velocity values are negative. Red colors indicate winds blowing away from the radar and velocity values are positive.', JET + 'velocity'), said('The very bright inbound/outbound couplet is a common feature indicative of a possible tornado. We say \u201cpossible\u201d because the radar doesn\u2019t actually detect tornadoes.', JET + 'velocity')], more: 'Purple spots are places where this radar can\u2019t tell the speed.' },
   srv: { name: 'Storm Relative Velocity', learn: 'r-srv', short: 'SRV', pro: 'Wind, minus the storm\u2019s movement', prod: 'N0G', site: true, scale: [WIND, -100, 100, [[-100, '100 mph toward'], [0, '0'], [100, '100 mph away']]], says: [said('The storm relative velocity product subtracts out the fast storm motion and shows the winds relative to the storm.', JET + 'velocity'), said('The very bright inbound/outbound couplet is a common feature indicative of a possible tornado. We say \u201cpossible\u201d because the radar doesn\u2019t actually detect tornadoes.', JET + 'velocity')], more: 'Purple spots are places where this radar can\u2019t tell the speed.' },
   cc: { name: 'CC', learn: 'r-cc', short: 'CC', pro: 'How alike the shapes are', prod: 'N0C', site: true, scale: [CC, .5, 1.05, [[.5, 'Mixed shapes'], [.8, '0.80'], [.97, '0.97', 1], [1.05, 'Alike']]], says: [said('Essentially, Correlation Coefficient shows how similar the targets are that are being sampled.', JET + 'dual-polarization'), said('This drop in CC must be co-located with a strong velocity couplet in order to be classified as a tornado debris signature. If they are not co-located, then a tornado cannot be confirmed.', JET + 'dual-polarization'), said('While CC can be used to confirm a tornado, it does not predict tornadoes before they occur.', JET + 'dual-polarization')], more: 'High is all rain or all snow. Hail and rain mixed with snow are lower. Birds, bugs and smoke are the lowest. It only shows here where there\u2019s rain on the radar.' },
@@ -47,18 +52,18 @@ const talked = () => past.d.stills[ASKED.get('at')] || past.d.stills.main;
 const pastFile = f => once(f, async () => readRadar(new Uint8Array(await (await grab(here(f))).arrayBuffer())));
 /* The storm's own pictures, in the same shape as the live ones, so the rest of the page doesn't need to know the difference. */
 const pastFrames = v => past.d.frames.map((f, i) => ({
-  t: new Date(f.t), box: siteBox(site), move: v === 'srv' ? f.move : null,
-  make: async () => v === 'srv' ? toUrl(drawStorm(site, await pastFile(`wind-${i}.bin`), f.move)) : toUrl(drawFile(site, await pastFile(`${v}-${i}.bin`), PAINT[v], v === 'cc' ? await pastFile(`rain-${i}.bin`) : null))
+  t: new Date(f.t), move: v === 'srv' ? f.move : null,
+  make: async () => picture(v, site, await pastFile(`${v === 'srv' ? 'wind' : v}-${i}.bin`), { move: f.move, rain: v === 'cc' ? await pastFile(`rain-${i}.bin`) : null })
 }));
 const RINGS = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
 function pastRing() {
   const x = talked(), on = ringOn && shown === x.key, [lon, lat, km] = x.ring || [], pts = on ? Array.from({ length: 73 }, (_, i) => { const a = i * 5 * rad; return [lon + km / 111.2 / Math.cos(lat * rad) * Math.sin(a), lat + km / 111.2 * Math.cos(a)]; }) : [];
-  map.getSource('ring').setData({ type: 'FeatureCollection', features: on ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts } }] : [] });
+  map.getSource('ring')?.setData({ type: 'FeatureCollection', features: on ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts } }] : [] });
 }
 /* The warnings that were out at the minute of the picture on screen. */
 function pastWarnings() {
   const t = +frames[shown]?.t, all = past.d.warn.filter(w => +new Date(w.a) <= t && t < +new Date(w.b)), shape = w => ({ type: 'Polygon', coordinates: [w.g] }), rank = w => RANK.indexOf(w.e);
-  map.getSource('warn').setData({ type: 'FeatureCollection', features: [...all].sort((a, b) => rank(b) - rank(a)).map(w => ({ type: 'Feature', properties: { color: TINTS[w.e] }, geometry: shape(w) })) });
+  map.getSource('warn')?.setData({ type: 'FeatureCollection', features: [...all].sort((a, b) => rank(b) - rank(a)).map(w => ({ type: 'Feature', properties: { color: TINTS[w.e] }, geometry: shape(w) })) });
   const kinds = [...new Set(all.filter(w => inView(shape(w))).sort((a, b) => rank(a) - rank(b)).map(w => w.e))];
   $('p-warn').replaceChildren(...kinds.map(e => { const i = el('i'); i.style.borderColor = TINTS[e]; return el('li', {}, i, el('span', {}, e, el('span', { className: 'then', textContent: ' at this time' }))); }));
 }
@@ -77,16 +82,18 @@ function pastWords() {
 /* The other storms, under the words about the view. */
 const pastMore = () => [el('h2', { textContent: 'More real storms' }), el('ul', { className: 'storms' }, ...Object.entries(PAST).filter(([k]) => k !== pastId).map(([k, p]) => el('li', {}, el('a', { href: 'radar.html?storm=' + k, textContent: p.name })))), el('p', { className: 'more' }, el('a', { href: 'radar.html', textContent: 'Go to the live radar' }))];
 
-let view = 'rain', site = SITES[0], pickedSite = false, close = false, frames = [], shown = 0, timer = 0, turn = 0;
+let view = 'rain', site = SITES[0], pickedSite = false, close = false, pickedAll = false, frames = [], shown = 0, timer = 0, turn = 0;
 
 /* ---------- getting it ---------- */
-/* Rain starts with every radar blended. One radar on its own is sharper. */
+/* With a town picked, it starts on the closest radar, which is much sharper. With no town, or if that radar is down, it's every radar blended. */
 const single = () => past || VIEWS[view].site || view === 'rain' && close;
-const HOLD = {}, once = (k, f) => HOLD[k] ||= f().catch(e => { delete HOLD[k]; throw e; });
-const grab = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`${r.status} from ${u}`); return r; };
+const HOLD = {}, once = (k, f) => { const all = Object.keys(HOLD); if (!HOLD[k] && all.length > 60) delete HOLD[all[0]]; return HOLD[k] ||= f().catch(e => { delete HOLD[k]; throw e; }); }; /* keeps the last 60 files, so a page left open all day doesn't fill up */
+/* Phone signal is worst in a storm, so a download that fails gets one more try. */
+const get_ = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`${r.status} from ${u}`); return r; };
+const grab = u => get_(u).catch(() => new Promise(r => setTimeout(r, 700)).then(() => get_(u)));
 const BOX = innerWidth <= 800 ? [-90, 29.4, -83.4, 35.9] : [-92.6, 28.2, -80.8, 36.9], WIDE = innerWidth <= 800 ? 800 : 2000, my = y => Math.log(Math.tan(Math.PI / 4 + y * rad / 2)), R0 = 6378137, high = (b, w) => Math.round(w * (my(b[3]) - my(b[1])) / ((b[2] - b[0]) * rad));
 const corners = b => [[b[0], b[3]], [b[2], b[3]], [b[2], b[1]], [b[0], b[1]]];
-const noaaPic = (l, t, b = BOX) => `${NOAA(l)}?service=WMS&version=1.1.1&request=GetMap&layers=${l}&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=${WIDE}&height=${high(b, WIDE)}&bbox=${[b[0] * rad * R0, my(b[1]) * R0, b[2] * rad * R0, my(b[3]) * R0]}&time=${t.toISOString()}`;
+const noaaPic = (l, t, b = BOX, wide = WIDE) => `${NOAA(l)}?service=WMS&version=1.1.1&request=GetMap&layers=${l}&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=${wide}&height=${high(b, wide)}&bbox=${[b[0] * rad * R0, my(b[1]) * R0, b[2] * rad * R0, my(b[3]) * R0]}&time=${t.toISOString()}`;
 async function noaaTimes(l) {
   const x = await (await grab(`${NOAA(l)}?service=WMS&version=1.3.0&request=GetCapabilities`)).text();
   const t = /<Dimension[^>]*name="time"[^>]*>([^<]*)/.exec(x)?.[1].split(',').map(s => new Date(s.trim())).filter(d => !isNaN(d));
@@ -103,58 +110,50 @@ function spread(a, f) { const last = f(a.at(-1)).getTime(), out = []; for (let i
 const readFile = k => once(k, async () => readRadar(new Uint8Array(await (await grab(FILES + k)).arrayBuffer())));
 
 /* ---------- drawing it ---------- */
-const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
-const toUrl = c => new Promise((ok, no) => c.toBlob(b => b ? ok(URL.createObjectURL(b)) : no(new Error('No picture')), 'image/png'));
 const reach = 232, siteBox = s => { const dy = reach / 111.2, dx = dy / Math.cos(s.c[1] * rad); return [s.c[0] - dx, s.c[1] - dy, s.c[0] + dx, s.c[1] + dy]; };
-/* For every dot in the picture: which way and how far from the radar. Worked out once for each radar. */
-const GRID = {};
-function gridFor(s) {
-  return GRID[s.id] ||= (() => {
-    const b = siteBox(s), w = 1300, h = high(b, w), az = new Uint16Array(w * h), bin = new Uint16Array(w * h).fill(65535), p1 = s.c[1] * rad, top = my(b[3]), tall = top - my(b[1]);
-    for (let j = 0; j < h; j++) {
-      const p2 = 2 * Math.atan(Math.exp(top - tall * (j + .5) / h)) - Math.PI / 2, c = Math.cos(p1) * Math.cos(p2), lat = Math.sin((p2 - p1) / 2) ** 2;
-      for (let i = 0; i < w; i++) {
-        const dl = (b[0] + (b[2] - b[0]) * (i + .5) / w - s.c[0]) * rad, km = 12742 * Math.asin(Math.sqrt(lat + c * Math.sin(dl / 2) ** 2)); if (km > 230) continue;
-        const a = Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) / rad, n = j * w + i; az[n] = Math.floor((a + 360) * 10) % 3600; bin[n] = Math.floor(km * 4);
-      }
-    }
-    return { w, h, az, bin, b };
-  })();
+/* What sweep.js needs for each view: the colors, the lowest and highest number they cover, and the lowest number worth showing. */
+const PAINT = { rain: [[RAIN], 0, 80, 5], type: [[WET, SNOW, HAIL], 0, 80, 5], wind: [[WIND], -140, 140], srv: [[WIND], -140, 140], cc: [[CC], .2, 1.06, .2], total: [[TOTAL], .1, 15, .1] }, INKS = {};
+const line = r => { const o = r.value(0); return [r.value(1) - o, o]; };
+function picture(v, s, r, { move, rain, kind } = {}) {
+  const [scales, lo, hi, floor] = PAINT[v], wide = hi - lo, mph = /wind|srv/.test(v) ? MPH : 1, [k, o] = line(r); r.table ||= sweepTable(r); if (rain) rain.table ||= sweepTable(rain);
+  return { s, r, ramp: INKS[v] ||= rampRows(scales, lo, hi), scale: [k * mph / wide, (o * mph - lo) / wide], floor: floor === undefined ? undefined : (floor - lo) / wide, odd: mph !== 1, storm: v === 'srv' ? [move.mph / wide, move.from] : null, mask: rain, maskScale: rain && line(rain), kind };
 }
-const spokes = r => { const at = new Int16Array(3600).fill(-1); r.rays.forEach((y, i) => { const a = Math.round(y.a * 10), w = Math.round(y.w * 10) || 10; for (let k = 0; k <= w; k++) at[(a + k) % 3600] = i; }); return at; };
-function drawFile(s, r, color, rain) {
-  const g = gridFor(s), c = canvas(g.w, g.h), x = c.getContext('2d'), im = x.createImageData(g.w, g.h), px = new Uint32Array(im.data.buffer), at = spokes(r), wet = rain && spokes(rain);
-  const table = Uint32Array.from({ length: 256 }, (_, v) => { const q = color(v, r); return q ? (255 << 24 | q[2] << 16 | q[1] << 8 | q[0]) >>> 0 : 0; }), okay = rain && Array.from({ length: 256 }, (_, v) => v > 1 && rain.value(v) >= 15);
-  for (let n = 0; n < px.length; n++) { const d = g.bin[n]; if (d === 65535) continue; const i = at[g.az[n]]; if (i < 0) continue; if (rain) { const k = wet[g.az[n]]; if (k < 0 || !okay[rain.rays[k].d[d] || 0]) continue; } px[n] = table[r.rays[i].d[d] || 0]; }
-  x.putImageData(im, 0, 0); return c;
-}
-const rainColor = ramp(RAIN), windColor = ramp(WIND), ccColor = ramp(CC), totalColor = ramp(TOTAL);
-const PAINT = { rain: (v, r) => v < 2 || r.value(v) < 5 ? null : rainColor(r.value(v)), wind: (v, r) => v === 1 ? [74, 38, 98] : v < 1 ? null : windColor(r.value(v) * MPH), cc: (v, r) => v < 2 ? null : ccColor(r.value(v)), total: (v, r) => v < 1 ? null : totalColor(r.value(v)) };
-/* The same wind, with the storm's own movement taken out of each direction the radar looks. The Weather Service's file says how the storms are moving. */
-function drawStorm(s, r, m) {
-  const g = gridFor(s), c = canvas(g.w, g.h), x = c.getContext('2d'), im = x.createImageData(g.w, g.h), px = new Uint32Array(im.data.buffer), at = spokes(r), ink = q => (255 << 24 | q[2] << 16 | q[1] << 8 | q[0]) >>> 0;
-  const speeds = Uint32Array.from({ length: 601 }, (_, i) => ink(windColor(Math.max(-140, i - 300)))), mph = Array.from({ length: 256 }, (_, v) => r.value(v) * MPH), purple = ink([74, 38, 98]);
-  const shift = r.rays.map(y => m.mph * Math.cos((y.a + y.w / 2 - m.from) * rad));
-  for (let n = 0; n < px.length; n++) { const d = g.bin[n]; if (d === 65535) continue; const i = at[g.az[n]]; if (i < 0) continue; const v = r.rays[i].d[d] || 0; if (v) px[n] = v === 1 ? purple : speeds[Math.round(mph[v] + shift[i]) + 300]; }
-  x.putImageData(im, 0, 0); return c;
+/* NOAA's map of what's falling, matched to its seven types by color. If the colors ever change, this stops instead of guessing. */
+const KINDS = [['#0450a4', 1], ['#6effff', 1], ['#ff3232', 1], ['#00f900', 1], ['#009700', 1], ['#c8c8c8', 2], ['#960096', 3]].map(([c, k]) => [...hex(c), k]);
+async function kindAt(s, t) {
+  const box = siteBox(s), w = 900, h = high(box, w), b = await (await grab(noaaPic('conus_pcpn_typ', t, box, w))).blob(), i = await createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const x = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, w, h).data, px = new Uint8Array(w * h); let seen = 0, odd = 0;
+  for (let n = 0; n < px.length; n++) { const j = n * 4; if (d[j + 3] < 200) continue; seen++; const k = KINDS.find(c => Math.abs(c[0] - d[j]) + Math.abs(c[1] - d[j + 1]) + Math.abs(c[2] - d[j + 2]) < 24); if (k) px[n] = k[3]; else odd++; }
+  if (odd > 50 && odd > seen * .02) throw new Error('New colors on the type map');
+  /* Its squares are bigger than the radar's own detail, so each type reaches one square past its edge. */
+  for (let pass = 0; pass < 3; pass++) { const old = px.slice(); for (let n = w; n < px.length - w; n++) if (!old[n]) px[n] = old[n - 1] || old[n + 1] || old[n - w] || old[n + w]; }
+  return { px, w, h, box };
 }
 
 /* ---------- one view's pictures ---------- */
 async function plan(v, s, b = BOX) {
   if (past) return pastFrames(v);
   if (v === 'rain' && !close) return spread(await noaaTimes('conus_bref_qcd'), x => x).map(t => ({ t, box: b, make: async () => { const u = noaaPic('conus_bref_qcd', t, b); await new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = ok; i.onerror = () => no(new Error('No picture')); i.src = u; }); return u; } }));
-  const V = VIEWS[v], [fs, rs] = await Promise.all([fileTimes(s.id, V.prod), v === 'cc' ? fileTimes(s.id, 'N0B') : v === 'srv' ? fileTimes(s.id, 'N0S') : null]); if (!fs.length || rs && !rs.length) throw new Error('No radar files');
-  return (V.still ? [fs.at(-1)] : spread(fs, x => x.t)).map(f => { const o = { t: f.t, box: siteBox(s) }; o.make = async () => { if (v === 'srv') { const [r, m] = await Promise.all([readFile(f.k), once('move' + closestTo(rs, f.t, x => x.t).k, async () => stormMotion(new Uint8Array(await (await grab(FILES + closestTo(rs, f.t, x => x.t).k)).arrayBuffer())))]); o.move = m; return toUrl(drawStorm(s, r, m)); } const [r, rain] = await Promise.all([readFile(f.k), rs ? readFile(closestTo(rs, f.t, x => x.t).k) : null]); o.since = r.since; return toUrl(drawFile(s, r, PAINT[v], rain)); }; return o; });
+  const V = VIEWS[v], [fs, rs, ks] = await Promise.all([fileTimes(s.id, V.prod), v === 'cc' ? fileTimes(s.id, 'N0B') : v === 'srv' ? fileTimes(s.id, 'N0S') : null, v === 'type' ? noaaTimes('conus_pcpn_typ') : null]); if (!fs.length || rs && !rs.length) throw new Error('No radar files');
+  return (V.still ? [fs.at(-1)] : spread(fs, x => x.t)).map(f => {
+    const o = { t: f.t }, with_ = rs && closestTo(rs, f.t, x => x.t).k;
+    o.make = async () => {
+      const [r, rain, move, kind] = await Promise.all([readFile(f.k), v === 'cc' ? readFile(with_) : null, v === 'srv' ? once('move' + with_, async () => stormMotion(new Uint8Array(await (await grab(FILES + with_)).arrayBuffer()))) : null, ks ? once('kind' + s.id + +f.t, () => kindAt(s, closestTo(ks, f.t))) : null]);
+      o.move = move; o.since = r.since; return picture(v, s, r, { move, rain, kind });
+    }; return o;
+  });
 }
+/* A picture is either an address (all radars blended) or numbers for sweep.js to draw. */
 async function load(i, my_) {
   const f = frames[i]; f.url ||= f.make(); let url; try { url = await f.url; } catch (e) { f.url = null; throw e; } if (my_ !== turn) return;
-  if (!map.getSource('r' + i)) { map.addSource('r' + i, { type: 'image', url, coordinates: corners(f.box) }); map.addLayer({ id: 'r' + i, type: 'raster', source: 'r' + i, paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 0, 'raster-resampling': view === 'rain' && !close ? 'linear' : 'nearest' } }, UNDER); }
+  if (typeof url !== 'string') { f.pic = url; return; }
+  if (!map.getSource('r' + i)) { map.addSource('r' + i, { type: 'image', url, coordinates: corners(f.box) }); map.addLayer({ id: 'r' + i, type: 'raster', source: 'r' + i, paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, UNDER); }
 }
 function show(i) {
-  shown = i; frames.forEach((_, k) => { if (map.getLayer('r' + k)) map.setPaintProperty('r' + k, 'raster-opacity', k === i ? .88 : 0); });
-  $('at').value = i; $('at').max = Math.max(1, frames.length - 1); $('at-text').textContent = clock(frames[i].t); tell(); if (past) { pastWarnings(); pastRing(); }
+  shown = i; frames.forEach((_, k) => { if (map.getLayer('r' + k)) map.setPaintProperty('r' + k, 'raster-opacity', k === i ? 1 : 0); }); Sweep.use(frames[i].pic || null);
+  $('at').max = Math.max(1, frames.length - 1); $('at').value = i; $('at-text').textContent = clock(frames[i].t); tell(); if (past) { pastWarnings(); pastRing(); }
 }
-function clearFrames() { stop_(); for (let i = 0; i < MOST; i++) if (map.getLayer('r' + i)) { map.removeLayer('r' + i); map.removeSource('r' + i); } frames.forEach(f => f.url?.then?.(u => u.startsWith('blob:') && URL.revokeObjectURL(u)).catch(() => {})); frames = []; }
+function clearFrames() { stop_(); for (let i = 0; i < MOST; i++) if (map.getLayer('r' + i)) { map.removeLayer('r' + i); map.removeSource('r' + i); } frames = []; if (Sweep.ok) Sweep.clear(); }
 const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? 'just now' : `${m} minute${m === 1 ? '' : 's'} ago`; };
 function tell(problem) {
   const V = VIEWS[view], f = frames[shown], w = $('p-when'); $('p-name').textContent = V.name; $('p-what').textContent = V.pro;
@@ -168,13 +167,17 @@ async function start_(quiet) {
   if (!ready || past && !past.d) return; const mine_ = quiet ? turn : ++turn, stay = past && (frames.length ? shown : talked().key); if (!quiet) { clearFrames(); dress(); tell(); }
   try {
     const got = await plan(view, site); if (mine_ !== turn) return;
+    if (automatic() && Date.now() - got.at(-1).t > OLD * 1.5) { blend('is running behind'); return; }
     if (quiet) { const n = got.at(-1); if (+n.t === +frames.at(-1)?.t) { tell(); return; } n.url = n.make(); await n.url; if (mine_ !== turn || timer || shown !== frames.length - 1) return; clearFrames(); }
     frames = got; const i = stay ?? frames.length - 1; if (past) { shown = i; tell(); } await load(i, mine_); if (mine_ !== turn) return; show(i);
     if (frames[i].since) { $('since').textContent = `Rain since ${until(frames[i].since)}`; }
     if (frames[i].move) { const m = frames[i].move; $('moving').textContent = m.mph < 3 ? 'The Weather Service lists no storm movement right now, so this looks the same as Velocity.' : `The Weather Service ${past ? 'had' : 'has'} these storms moving ${COMPASS[Math.round((m.from + 180) / 45) % 8]} at about ${Math.round(m.mph / 5) * 5} mph.`; }
     live.radar = view;
-  } catch (e) { console.warn('Radar failed', e); if (quiet) { if (mine_ === turn) tell(); return; } if (mine_ === turn) tell('This radar won\u2019t load right now'); live.radar = 'failed'; }
+  } catch (e) { console.warn('Radar failed', e); if (quiet) { if (mine_ === turn) tell(); return; } if (mine_ === turn && automatic()) { blend('won\u2019t load right now'); return; } if (mine_ === turn) { tell('This radar won\u2019t load right now'); live.radar = 'failed'; } }
 }
+/* The closest radar was our choice, not theirs. If it's down, show every radar blended and say so. */
+const automatic = () => !past && view === 'rain' && close && !pickedSite;
+function blend(why) { close = false; $('note').textContent = `The ${site.name} radar ${why}, so this is all radars blended.`; start_(); }
 function stop_() { clearTimeout(timer); timer = 0; $('play').classList.remove('on'); $('play').setAttribute('aria-label', past ? 'Play the storm' : 'Play the last hour'); $('play-text').textContent = 'Play'; }
 async function play_() {
   if (timer) { stop_(); return; } const mine_ = turn; if (frames.length < 2) return; timer = -1; $('play').classList.add('on'); $('play').setAttribute('aria-label', 'Pause'); $('play-text').textContent = 'Pause';
@@ -186,20 +189,35 @@ async function play_() {
 function dress() {
   const V = VIEWS[view], box = $('scale'); $('loop').hidden = !!V.still; $('since').hidden = !V.still; $('since').textContent = '';
   document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
-  { const [s, lo, hi, marks] = V.scale, b = el('div', { className: 'bar' }), ol = el('ol'); b.style.background = strip_(s, lo, hi); for (const [v, t, extra] of marks) { const li = el('li', { textContent: t, className: extra ? 'extra' : '' }); li.style.left = (v - lo) / (hi - lo) * 100 + '%'; ol.append(li); } box.replaceChildren(b, ol); }
-  $('read').replaceChildren(el('h2', { textContent: `Reading ${/^(CC|Storm)/.test(V.name) ? V.name : V.name.toLowerCase()}` }), ...V.says.map(x => el('blockquote', {}, el('p', { textContent: x.q }))), ...(view === 'srv' ? [el('p', { id: 'moving' })] : []), el('p', { textContent: V.more }), ...(V.says.length ? [el('p', { className: 'fine' }, 'Quotes: ', el('a', { href: V.says[0].u, textContent: 'JetStream, the National Weather Service\u2019s online weather school' }), '.')] : []), el('p', { className: 'more' }, el('a', { href: 'basics.html#' + V.learn, textContent: 'Learn to read radar, step by step' })), ...(past ? pastMore() : []));
+  if (V.kinds) box.replaceChildren(el('div', { className: 'kinds' }, ...V.kinds.map(([n, s]) => { const i = el('i'); i.style.background = strip_(s, 5, 60); return el('div', {}, i, el('b', { textContent: n })); })), el('p', { textContent: 'This is up in the air. It can dry up before it lands.' }));
+  else { const [s, lo, hi, marks] = V.scale, b = el('div', { className: 'bar' }), ol = el('ol'); b.style.background = strip_(s, lo, hi); for (const [v, t, extra] of marks) { const li = el('li', { textContent: t, className: extra ? 'extra' : '' }); li.style.left = (v - lo) / (hi - lo) * 100 + '%'; ol.append(li); } box.replaceChildren(b, ol); }
+  $('read').replaceChildren(el('h2', { textContent: `Reading ${/^(CC|Storm)/.test(V.name) ? V.name : V.name.toLowerCase()}` }), ...V.says.map(x => el('blockquote', {}, el('p', { textContent: x.q }))), ...(view === 'srv' ? [el('p', { id: 'moving' })] : []), el('p', { textContent: V.more }), ...(V.says.length ? [el('p', { className: 'fine' }, V.says.length > 1 ? 'Quotes: ' : 'Quote: ', el('a', { href: V.says[0].u, textContent: V.says[0].who || 'JetStream, the National Weather Service\u2019s online weather school' }), '.')] : []), el('p', { className: 'more' }, el('a', { href: 'basics.html#' + V.learn, textContent: 'Learn to read radar, step by step' })), ...(past ? pastMore() : []));
   radars();
 }
-/* The list of radars, closest to the town first. The same radars are on the map by name. */
+/* Which radar is on, and which one is closest to the town. */
 function radars() {
-  if (past) return;
-  const by = place ? [...SITES].sort((a, b) => miles(a.c, place.c) - miles(b.c, place.c)) : SITES, one = s => el('option', { value: s.id, textContent: s.name, selected: single() && s === site }), group = (label, xs) => { const g = el('optgroup', { label }); g.append(...xs.map(one)); return g; };
-  $('pick').replaceChildren(...(view === 'rain' ? [el('option', { value: '', textContent: 'All radars', selected: !close })] : []), ...(place ? [group(`Closest to ${place.mid}`, by.slice(0, 1)), group('Other radars', by.slice(1))] : by.map(one)));
-  for (const d of dots) { d.getElement().setAttribute('aria-pressed', single() && d.s === site); }
+  if (past) return; const by = place && nearest();
+  $('pick-name').textContent = single() ? site.name : 'All radars';
+  for (const d of dots) { const b = d.getElement(); b.setAttribute('aria-pressed', single() && d.s === site); b.classList.toggle('by', d.s === by); b.querySelector('small').textContent = d.s === by ? 'closest' : ''; b.setAttribute('aria-label', `Use the ${d.s.name} radar${d.s === by ? `, the closest to ${place.mid}` : ''}`); }
+  $('all').hidden = view !== 'rain';
+  map?.getSource('spot')?.setData({ type: 'FeatureCollection', features: single() ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: site.c } }] : [] });
 }
-$('pick').onchange = e => { const s = SITES.find(s => s.id === e.target.value); if (s) useSite(s, true); else { close = false; start_(); } };
+/* The radars stay off the map until someone asks for them. Picking one puts the map back where it was. */
+let cameFrom = null;
+function picking(on) {
+  if (on === !!cameFrom) return; $('mapwrap').classList.toggle('picking', on); $('pick').setAttribute('aria-expanded', on); moved = true; const was = { center: map.getCenter(), zoom: map.getZoom() };
+  document.body.classList.toggle('choosing', on); if (on) document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'); fit(); map.resize();
+  if (on) { cameFrom = was; const x = SITES.map(s => s.c[0]), y = SITES.map(s => s.c[1]), side = innerWidth <= 800 ? 84 : 110; map.fitBounds([[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]], { padding: { top: 90, bottom: 40, left: side, right: side }, duration: 500 }); }
+  else { map.easeTo({ ...cameFrom, duration: 500 }); cameFrom = null; }
+}
+function pickAll() { close = false; pickedAll = true; pickedSite = false; $('note').textContent = ''; start_(); }
 const nearest = () => place ? SITES.reduce((a, b) => miles(b.c, place.c) < miles(a.c, place.c) ? b : a) : SITES[0];
-function useSite(s, byHand) { site = s; if (byHand && view === 'rain') close = true; pickedSite = byHand; start_(); if (byHand && !map.getBounds().contains(s.c)) { moved = true; map.easeTo({ center: s.c }); } }
+function useSite(s, byHand) {
+  site = s; if (byHand && view === 'rain') close = true; pickedSite = byHand; $('note').textContent = ''; const back = cameFrom; if (back) picking(false); start_();
+  if (back) $('pick').focus({ preventScroll: true });
+  /* If the radar can't see the part of the map that's showing, go to the radar. */
+  if (byHand && miles(s.c, back ? back.center.toArray() : map.getCenter().toArray()) > 125) { moved = true; map.easeTo({ center: s.c, zoom: Math.min(back ? back.zoom : map.getZoom(), 7.5), duration: 500 }); }
+}
 function useView(v) { view = v; start_(); }
 
 /* ---------- the map ---------- */
@@ -226,10 +244,13 @@ function build() {
   map.addLayer({ id: 'warn-edge', type: 'line', source: 'warn', layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 6 } }, UNDER);
   map.addLayer({ id: 'warn-line', type: 'line', source: 'warn', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 3.2 } }, UNDER);
   UNDER = map.getLayer('highway_motorway_inner') ? 'highway_motorway_inner' : 'county-line';
-  dots = (past ? [] : SITES).map(s => { const b = el('button', { type: 'button', className: 'site-dot', title: `Use the ${s.name} radar (${s.id})`, onclick: e => { e.stopPropagation(); useSite(s, true); } }, el('span', { textContent: s.name })); b.setAttribute('aria-label', `Use the ${s.name} radar`); const m = new maplibregl.Marker({ element: b }).setLngLat(s.c).addTo(map); m.s = s; return m; });
-  /* Zoomed out on a phone, the names would cover the storms, so only the picked radar keeps its name. */
-  const names = () => $('map').classList.toggle('far', innerWidth <= 800 && map.getZoom() < 6.7); map.on('zoom', names); map.on('resize', names); if (!past) map.on('moveend', drawWarnings); else { map.on('moveend', pastWarnings); map.addSource('ring', RINGS); map.addLayer({ id: 'ring-edge', type: 'line', source: 'ring', paint: { 'line-color': '#101a2c', 'line-width': 9 } }); map.addLayer({ id: 'ring-line', type: 'line', source: 'ring', paint: { 'line-color': '#fff', 'line-width': 4 } }); } map.on('movestart', e => { if (e.originalEvent) moved = true; });
-  drawWarnings(); aim(true); names(); start_();
+  map.addLayer(Sweep, UNDER);
+  /* A phone can take the graphics card away from a page in the background. The map brings back its own layers, but not this one. */
+  map.on('webglcontextrestored', () => map.once('styledata', () => { if (!map.getLayer('sweep')) map.addLayer(Sweep, UNDER); }));
+  map.addSource('spot', { type: 'geojson', data: empty }); map.addLayer({ id: 'spot', type: 'circle', source: 'spot', paint: { 'circle-radius': 4.5, 'circle-color': '#fff', 'circle-stroke-color': '#101a2c', 'circle-stroke-width': 2.5 } });
+  dots = (past ? [] : SITES).map(s => { const b = el('button', { type: 'button', className: 'site-dot', title: `Use the ${s.name} radar (${s.id})`, onclick: e => { e.stopPropagation(); useSite(s, true); } }, el('span', { textContent: s.name }), el('small')); const m = new maplibregl.Marker({ element: b }).setLngLat(s.c).addTo(map); m.s = s; return m; });
+  if (!past) map.on('moveend', drawWarnings); else { map.on('moveend', pastWarnings); map.addSource('ring', RINGS); map.addLayer({ id: 'ring-edge', type: 'line', source: 'ring', paint: { 'line-color': '#101a2c', 'line-width': 9 } }); map.addLayer({ id: 'ring-line', type: 'line', source: 'ring', paint: { 'line-color': '#fff', 'line-width': 4 } }); } map.on('movestart', e => { if (e.originalEvent) moved = true; });
+  drawWarnings(); aim(true); start_();
   /* The map credits fold into their (i) button on a phone, so they don't cover the storms. */
   if (innerWidth <= 800) setTimeout(() => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'), 5000);
 }
@@ -258,18 +279,20 @@ function onAlerts() { drawWarnings(); strip(); }
 function onRisk() { }
 function chooseTown(t) {
   const p = place = asPlace(t); if (past) { outline(p).then(() => { p.looked = true; strip(); }); return; } /* only for the red strip, if a real warning comes out */
-  $('q').value = place.mid; $('note').textContent = ''; remember(t.s); if (!pickedSite) site = nearest(); onAlerts(); if (map?.getSource('county')) { aim(); start_(); }
+  $('q').value = place.mid; $('note').textContent = ''; remember(t.s); if (!pickedSite) { site = nearest(); if (!pickedAll) close = true; } onAlerts(); if (map?.getSource('county')) { aim(); start_(); }
   /* A warning can cover part of a town and miss its center, so the town's outline decides. Until it loads, the box doesn't say either way. */
   outline(p).then(ok => { p.looked = true; if (p !== place) return; if (!ok) $('note').textContent = `The outline for ${p.name} didn\u2019t load, so only its center is being checked.`; onAlerts(); });
 }
 
-$('views').append(...Object.entries(VIEWS).map(([k, V]) => { const i = el('i'), b = el('button', { type: 'button', onclick: () => useView(k) }, i, el('b', {}, el('span', { className: 'long', textContent: V.name, style: 'font:inherit;color:inherit' }), el('span', { className: 'short', textContent: V.short, style: 'font:inherit;color:inherit' })), el('span', { textContent: V.pro })); b.dataset.v = k; i.style.setProperty('--sw', strip_(V.scale[0], V.scale[1], V.scale[2])); return b; }));
+$('views').append(...Object.entries(VIEWS).map(([k, V]) => { const i = el('i'), b = el('button', { type: 'button', onclick: () => useView(k) }, i, el('b', {}, el('span', { className: 'long', textContent: V.name, style: 'font:inherit;color:inherit' }), el('span', { className: 'short', textContent: V.short, style: 'font:inherit;color:inherit' })), el('span', { textContent: V.pro })); b.dataset.v = k; i.style.setProperty('--sw', V.kinds ? 'linear-gradient(90deg, #22b52c 33%, #4d95ff 33% 67%, #ff3fdc 67%)' : strip_(V.scale[0], V.scale[1], V.scale[2])); return b; }));
 $('play').onclick = play_;
+$('pick').onclick = () => { if (map?.getSource('spot')) picking(!cameFrom); }; $('all').onclick = () => { picking(false); pickAll(); }; $('nevermind').onclick = () => { picking(false); $('pick').focus(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && cameFrom) picking(false); });
 $('at').oninput = async e => { const i = +e.target.value, mine_ = turn; stop_(); if (!frames[i]) return; $('at-text').textContent = clock(frames[i].t); try { await load(i, mine_); if (mine_ === turn && +$('at').value === i) show(i); } catch { } };
 if (!past) setupSearch();
 /* On a phone the map takes what's left between the two choices on top and the buttons at the bottom. */
 const fit = () => document.body.style.setProperty('--used', ['.site', '#strip', '.top', '#views'].reduce((h, s) => h + document.querySelector(s).offsetHeight, 0) + 'px');
-const sized = new ResizeObserver(() => { fit(); map?.resize(); }); for (const s of ['#strip', '.top', '#views']) sized.observe(document.querySelector(s)); addEventListener('resize', fit); fit();
+const sized = new ResizeObserver(() => requestAnimationFrame(() => { fit(); map?.resize(); })); for (const s of ['#strip', '.top', '#views']) sized.observe(document.querySelector(s)); addEventListener('resize', fit); fit();
 (async () => {
   const asked = ASKED.get('view'); close = ASKED.has('close'); if (VIEWS[asked]) view = asked;
   if (past) {

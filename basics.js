@@ -68,17 +68,17 @@ function mark(svg) {
 /* The reader looks first. The circle and what it shows come only when they ask. */
 const FLIPS = {
   selma: [
-    ['selma', 'rain', 'Rain', 'It\u2019s red: \u201cHeavy precipitation or some hail\u201d on the Weather Service\u2019s scale.'],
+    ['selma', 'rain', 'Reflectivity', 'It\u2019s red: \u201cHeavy precipitation or some hail\u201d on the Weather Service\u2019s scale.'],
     ['selma', 'wind', 'Velocity', 'Wind blowing toward the radar at over 80 mph sits right beside wind blowing away.'],
     ['selma', 'srv', 'Storm Relative Velocity', 'With the storm\u2019s own movement taken out, about 53 mph, the couplet is easier to see.'],
     ['selma', 'cc', 'CC', 'CC drops below 0.70 in the same spot, right where the couplet is.']],
   huntsville: [
-    ['huntsville', 'rain', 'Rain', 'Here\u2019s the hook: a curl of heavy rain at the bottom left of the storm.'],
+    ['huntsville', 'rain', 'Reflectivity', 'Here\u2019s the hook: a curl of heavy rain at the bottom left of the storm.'],
     ['huntsville', 'wind', 'Velocity', 'Almost all of the wind here is blowing toward the radar, so the turning is hard to see.'],
     ['huntsville', 'srv', 'Storm Relative Velocity', 'With the storm\u2019s own movement taken out, about 45 mph, green sits beside red.'],
     ['huntsville', 'cc', 'CC', 'CC only dips a little here, to about 0.89. Six minutes later it drops to about 0.80. Press Play on our radar to see it.']],
   birmingham: [
-    ['birmingham', 'rain', 'Rain', 'The line pushes out ahead here, over Mountain Brook.'],
+    ['birmingham', 'rain', 'Reflectivity', 'The line pushes out ahead here, over Mountain Brook.'],
     ['birmingham', 'wind', 'Velocity', 'The pale colors are wind blowing away from the radar at over 70 mph, up where the beam is.']],
   hoover: [
     ['hoover', 'rain', '7:39 PM', 'Heavy rain in the circle.'], ['hoover/later', 'rain', '8:40 PM', 'An hour later, there\u2019s still heavy rain in the circle.'],
