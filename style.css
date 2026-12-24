@@ -466,6 +466,58 @@ footer { color: var(--soft); font-size: 16px; line-height: 1.4; display: grid; g
 #about h2 { margin-top: 18px; }
 #about ul { padding-left: 20px; display: grid; gap: 6px; }
 
+/* ---------- who to trust ---------- */
+#trust { max-width: 1120px; margin: 0 auto; padding: 28px 20px 70px; display: grid; gap: 56px; }
+#trust section { display: grid; gap: 14px; min-width: 0; }
+#trust section > :is(p, h2, h3), #trust .top { max-width: 760px; }
+#trust h2 { font-size: 30px; } #trust section > h3 { margin: 6px 0 -8px; }
+#trust figure { margin: 0; min-width: 0; }
+#trust .top { margin-bottom: -22px; }
+.versus { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 26px; align-items: start; }
+.versus h2 { margin-bottom: 10px; }
+.versus .fine { margin-top: 10px; }
+#trust figcaption { background: #6a35a8; color: #fff; padding: 7px 12px 8px; font-size: 16px; line-height: 1.3; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1px 14px; }
+#trust figcaption b { text-decoration: underline; text-underline-offset: 3px; }
+.real > a, .real > .shot { display: block; color: #fff; text-decoration: none; } .real > a:hover img { filter: brightness(1.08); }
+.real, .feed .clip, .feed figcaption { overflow: hidden; }
+.shot { position: relative; display: block; } .shot img { display: block; width: 100%; height: auto; }
+.n { width: 30px; height: 30px; border-radius: 50%; background: var(--amber); color: var(--dark); border: 2px solid #101a2c; font: 800 18px/26px Barlow, sans-serif; text-align: center; display: inline-block; flex: none; }
+.shot .n { position: absolute; margin: -15px 0 0 -15px; }
+.clip .n { position: absolute; right: -36px; top: calc(50% - 15px); } .clip .shout .n { right: -20px; }
+/* The made-up post: loud on purpose. */
+.clip { position: relative; min-height: 400px; padding: 40px 44px 16px 16px; display: flex; flex-direction: column; gap: 9px; background: radial-gradient(circle at 50% 42%, #a30d12, #2a0305 78%); color: #fff; line-height: 1.1; }
+.clip .state { position: absolute; inset: 34px 0 60px; background: #ff3b30; opacity: .3; -webkit-mask: url(data/alabama.svg) center / contain no-repeat; mask: url(data/alabama.svg) center / contain no-repeat; }
+.clip > :is(b, span) { position: relative; }
+.clip .tag { position: absolute; left: 0; top: 0; background: #6a35a8; font-size: 15px; font-weight: 700; padding: 6px 12px 7px; }
+.clip .siren { font-size: 25px; font-weight: 800; color: #ffe23d; white-space: nowrap; }
+.clip .shout { font-size: 47px; font-weight: 800; line-height: .95; }
+.clip .yell { font-size: 21px; font-weight: 700; }
+.clip .beg { margin-top: auto; background: #ffe23d; color: #15181e; font-weight: 700; font-size: 18px; padding: 6px 9px; }
+.clip .who { font-size: 17px; font-weight: 600; align-self: start; padding: 5px 0; }
+.five { border-collapse: collapse; width: 100%; margin-top: 12px; text-align: left; }
+.five :is(th, td) { padding: 13px 18px 13px 0; border: 0; border-top: 1px solid var(--line); vertical-align: top; width: auto; font-size: 19px; letter-spacing: 0; text-align: left; font-weight: 400; line-height: 1.32; }
+.five thead th { border-top: 0; padding-bottom: 8px; color: var(--soft); font-weight: 600; font-size: 17px; }
+.five tbody th { font-weight: 700; width: 25%; } .five td { width: 37.5%; }
+.five th .n { margin-right: 10px; }
+.offices { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.offices li { background: var(--panel); border: 2px solid var(--panel); border-radius: 6px; padding: 13px 15px 10px; display: flex; flex-direction: column; }
+.offices .mine { border-color: var(--amber); }
+.offices b { font-size: 22px; } .offices span { font-size: 17px; line-height: 1.3; color: var(--soft); margin-bottom: auto; }
+#trust :is(.offices p, .links) { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 6px; } :is(.offices p, .links) a { padding: 7px 0; font-weight: 600; }
+.people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 10px; }
+.people article { border-top: 3px solid var(--edge); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.people .links { margin-top: auto !important; } .people h3 { margin: 0; } .people .job { color: var(--soft); font-size: 17px; }
+#days { max-width: 760px; display: grid; } #days .say { margin-top: 10px; font-size: 21px; line-height: 1.35; font-weight: 600; min-height: 57px; }
+.ahead { list-style: none; max-width: 760px; display: grid; gap: 10px; }
+.ahead li { display: grid; grid-template-columns: 150px minmax(0, 1fr) 235px; gap: 16px; align-items: center; }
+.ahead i { height: 22px; border-radius: 3px; background: linear-gradient(to right, var(--blue) var(--p), var(--wash) var(--p)); }
+#share ol { list-style: none; max-width: 760px; display: grid; gap: 34px; } #share li { display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 22px; }
+#share .check { grid-template-columns: 1fr 1fr; margin: 0; position: relative; } #share .sr { width: 1px; margin: 0; } #share .check button { text-align: center; } #share .why { grid-column: 1 / -1; font-size: 20px; }
+.fake { margin: 0; background: radial-gradient(circle at 50% 30%, #8d0b10, #2a0305); padding: 18px 18px 0; border-radius: 6px; overflow: hidden; font-size: 20px; color: #fff; display: grid; gap: 10px; }
+.fake b { font-size: 27px; line-height: 1.08; font-weight: 800; color: #ffe23d; }
+.fake img { width: 100%; height: auto; max-height: 330px; object-fit: cover; background: #0a111d; }
+.fake small { background: #6a35a8; margin: 4px -18px 0; padding: 7px 18px 8px; font-size: 16px; }
+
 /* ---------- computers ---------- */
 @media (min-width: 801px) {
   :root { --pad: 26px; }
@@ -534,7 +586,7 @@ footer { color: var(--soft); font-size: 16px; line-height: 1.4; display: grid; g
   .brand { font-size: 20px; padding: 0 14px; gap: 11px; }
   .mark { width: 22px; height: 33px; }
   .site nav { padding: 0 6px; min-height: 46px; justify-content: space-between; }
-  .site nav a { padding: 4px 3px 0; font-size: 16.5px; }
+  .site nav a { padding: 4px 3px 0; font-size: min(16.5px, 4.1vw); }
   .site nav .wide { display: none; }
   #strip { padding-inline: 14px; }
   #strip a { margin-left: 0; }
@@ -589,6 +641,19 @@ footer { color: var(--soft); font-size: 16px; line-height: 1.4; display: grid; g
   .asks .button { padding-inline: 8px; line-height: 1.2; }
   .swatches li { grid-template-columns: 46px 110px minmax(0, 1fr); gap: 11px; }
   .months { grid-template-columns: repeat(6, 1fr); }
+
+  #trust { padding: 20px 14px 50px; gap: 46px; }
+  #trust h1 { font-size: 34px; }
+  .versus { grid-template-columns: 1fr; }
+  .clip { min-height: 330px; } .clip .shout { font-size: 44px; }
+  .shot .n { width: 25px; height: 25px; font: 800 15px/21px Barlow, sans-serif; margin: -12px 0 0 -12px; }
+  .five, .five tbody, .five tr, .five :is(th, td) { display: block; width: auto !important; } .five thead { position: absolute; clip-path: inset(50%); }
+  .five tr { border-top: 1px solid var(--line); padding: 14px 0; } .five :is(th, td) { border: 0; padding: 0 0 7px; }
+  .five td::before { content: attr(data-h); display: block; font-size: 16px; line-height: 1.3; color: var(--soft); font-weight: 600; }
+  .offices { grid-template-columns: repeat(2, minmax(0, 1fr)); } .people { grid-template-columns: 1fr; }
+  .offices .mine { order: -1; } #days .say { min-height: 142px; }
+  .ahead li { grid-template-columns: 1fr; gap: 3px; } .ahead li + li { margin-top: 8px; }
+  #days .pills { display: grid; grid-template-columns: repeat(3, 1fr); } #days .pills button { padding-inline: 4px; line-height: 1.15; }
 }
 @media (max-width: 480px) {
   .pair { grid-template-columns: 1fr; }
@@ -602,7 +667,6 @@ footer { color: var(--soft); font-size: 16px; line-height: 1.4; display: grid; g
 /* The smallest phones. */
 @media (max-width: 365px) {
   .home { --pad: 12px; --city: 32px; }
-  .site nav a { padding: 4px 1px 0; font-size: 14.5px; }
   .home #search button { padding-inline: 6px; }
   tr > :first-child { width: 21%; }
   tbody th { font-size: 14px; padding: 6px 2px 6px 3px; letter-spacing: -.02em; }
@@ -745,3 +809,9 @@ footer { color: var(--soft); font-size: 16px; line-height: 1.4; display: grid; g
 }
 @media (max-width: 365px) { .past .then { display: none; } #scale ol { font-size: 14px; } #scale .extra { display: none; } #views b { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Six pages don't fit in one row on a very narrow phone, so they take two. */
+@media (max-width: 345px) {
+  .site nav { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; padding: 0 12px; }
+  .site nav a { font-size: 17px; min-height: 40px; }
+  .offices { grid-template-columns: 1fr; }
+}

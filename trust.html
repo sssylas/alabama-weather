@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1a2c">
+<meta name="robots" content="noindex">
+<title>Who to trust for Alabama weather</title>
+<meta name="description" content="How to tell a real forecast from a hype post, and where to find good weather information in Alabama.">
+<link rel="icon" href="data/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css?v=5522fdec">
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="index.html"><i class="mark" aria-hidden="true"></i><b>Alabama weather by town</b></a>
+  <nav aria-label="Main">
+    <a href="index.html">What About</a>
+    <a href="radar.html">Radar</a>
+    <a href="geography.html">Geography</a>
+    <a href="practice.html">Practice</a>
+    <a href="basics.html"><span class="wide">Weather </span>Basics</a>
+    <a href="trust.html" aria-current="page"><span class="wide">Who to </span>Trust</a>
+  </nav>
+</header>
+<div id="strip" role="alert" hidden><b id="strip-text"></b> <a class="keep" href="index.html">See what to do</a></div>
+<main id="trust">
+  <section class="top">
+    <h1>Who to trust for weather</h1>
+    <p>Some weather posts are made to help you. Others are made to scare you into sharing them. Here are five things to look for.</p>
+  </section>
+
+  <section aria-label="A hype post beside a real forecast">
+    <div class="versus">
+      <figure class="feed">
+        <h2>A hype post</h2>
+        <div class="clip" role="img" aria-label="A made-up video post from an account called made.up.weather. It says: Red alert. Outbreak inbound. The whole South is not ready. This could be the worst ever. Share before they take this down. Follow for part 2.">
+          <span class="tag">Made up</span>
+          <i class="state"></i>
+          <b class="siren">&#128680; RED ALERT &#128680;<i class="n">4</i></b>
+          <b class="shout">OUTBREAK INBOUND<i class="n">2</i></b>
+          <span class="yell">The WHOLE SOUTH is NOT ready<i class="n">3</i></span>
+          <span class="yell">This could be the WORST EVER</span>
+          <span class="beg">SHARE before they take this down!! Follow for part 2<i class="n">5</i></span>
+          <span class="who">@made.up.weather<i class="n">1</i></span>
+        </div>
+        <figcaption>Made-up example. Not a real post or a real storm.</figcaption>
+      </figure>
+      <figure class="real">
+        <h2>A real forecast</h2>
+        <a href="https://www.weather.gov/bmx/event_12062026">
+          <span class="shot"><img src="data/trust/december-4.webp" width="1280" height="720" alt="National Weather Service Birmingham graphic made December 4, 2026 at 2:58 AM. Severe weather risk Sunday, risk level 3 of 5 in Central Alabama. When: Sunday afternoon and evening. Threats: tornadoes, and damaging winds with gusts up to 60 mph. What to do: have multiple ways to get alerts, have access to a sturdy shelter, check weather.gov/bmx for updates. A map shows which towns are in each risk level.">
+          <i class="n" style="left:35.5%;top:92.5%">1</i><i class="n" style="left:62%;top:20%">2</i><i class="n" style="left:44%;top:46%">3</i><i class="n" style="left:49%;top:7%">4</i><i class="n" style="left:60.5%;top:65%">5</i></span>
+          <figcaption><span>Old forecast: December 4, 2026. Not for today.</span> <b>See it on the Weather Service's site</b></figcaption>
+        </a>
+        <p class="fine">From the National Weather Service in Birmingham, two days before the storms of December 6, 2026.</p>
+      </figure>
+    </div>
+    <table class="five">
+      <thead><tr><th scope="col">Look for</th><th scope="col">The hype post</th><th scope="col">The real forecast</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><i class="n">1</i>Who made it</th><td data-h="Hype post">An account name. No person, office or TV station.</td><td data-h="Real forecast">National Weather Service Birmingham, with its account name.</td></tr>
+        <tr><th scope="row"><i class="n">2</i>What day</th><td data-h="Hype post">"Inbound." It never says which day.</td><td data-h="Real forecast">Sunday afternoon and evening. It also shows when it was made: December 4 at 2:58 AM.</td></tr>
+        <tr><th scope="row"><i class="n">3</i>Where</th><td data-h="Hype post">"The whole South."</td><td data-h="Real forecast">A map with towns on it, so you can find your own.</td></tr>
+        <tr><th scope="row"><i class="n">4</i>How bad it could be</th><td data-h="Hype post">"Red alert" and "worst ever." Neither one is on the 1 to 5 risk scale.</td><td data-h="Real forecast">Level 3 of 5, tornadoes, and wind gusts up to 60 mph. <a class="keep" href="basics.html#levels">What the levels mean</a></td></tr>
+        <tr><th scope="row"><i class="n">5</i>What it asks you to do</th><td data-h="Hype post">Share it and follow the account.</td><td data-h="Real forecast">Have ways to get alerts, have a sturdy shelter, and check back for updates.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Good places to look</h2>
+    <p id="mine-office">Every part of Alabama has a National Weather Service office that writes its forecasts and warnings.</p>
+    <ul class="offices">
+      <li data-o="HUN"><b>Huntsville</b><span>11 counties in north Alabama</span><p><a href="https://www.weather.gov/hun/">Website</a> <a href="https://www.facebook.com/NWSHuntsville">Facebook</a> <a href="https://x.com/NWSHuntsville">X</a></p></li>
+      <li data-o="BMX"><b>Birmingham</b><span>39 counties in the middle of the state</span><p><a href="https://www.weather.gov/bmx/">Website</a> <a href="https://www.facebook.com/NWSBirmingham">Facebook</a> <a href="https://x.com/NWSBirmingham">X</a></p></li>
+      <li data-o="MOB"><b>Mobile</b><span>12 counties in southwest Alabama</span><p><a href="https://www.weather.gov/mob/">Website</a> <a href="https://www.facebook.com/NWSMobile">Facebook</a> <a href="https://x.com/NWSMobile">X</a></p></li>
+      <li data-o="TAE"><b>Tallahassee</b><span>5 counties in southeast Alabama</span><p><a href="https://www.weather.gov/tae/">Website</a> <a href="https://www.facebook.com/NWSTallahassee">Facebook</a> <a href="https://x.com/NWSTallahassee">X</a></p></li>
+    </ul>
+    <div class="people">
+      <article>
+        <h3>James Spann</h3>
+        <p class="job">Chief meteorologist, ABC 33/40 in Birmingham</p>
+        <p>Back in 2016 he was already asking people not to share wild forecasts for two and three weeks away. <a href="https://alabamaweathernetwork.com/the-social-media-ologist-dilemma/">Read what he wrote</a></p>
+        <p class="links"><a href="https://abc3340.com/station/people/james-spann-09-14-2015">Station page</a> <a href="https://x.com/spann">X</a></p>
+      </article>
+      <article>
+        <h3>Jason Simpson</h3>
+        <p class="job">Chief meteorologist, WVTM 13 in Birmingham</p>
+        <p>The day before the storms of December 23, 2026, he named the towns where the risk was very low and told people to keep their Christmas plans. <a href="https://www.cullmantribune.com/2026/12/22/possible-severe-storms-wednesday-dec-23/">Read the story</a></p>
+        <p class="links"><a href="https://www.wvtm13.com/news-team/149cfe48-32d8-4abf-8782-9fc4e0e944fa">Station page</a> <a href="https://www.facebook.com/simpsonwvtm13">Facebook</a> <a href="https://x.com/simpsonWVTM13">X</a></p>
+      </article>
+      <article>
+        <h3>Storm Prediction Center</h3>
+        <p class="job">Part of the National Weather Service</p>
+        <p>It sets the 1 to 5 risk levels for the whole country. The storm maps on our <a class="keep" href="index.html">What About</a> page come from here.</p>
+        <p class="links"><a href="https://www.spc.noaa.gov/">Website</a></p>
+      </article>
+    </div>
+    <p class="fine">The account links come from each office's or station's own website. None of them made this site or are part of it.</p>
+  </section>
+
+  <section>
+    <h2>One storm, three days of real forecasts</h2>
+    <p>A real forecast gets more exact as the day gets closer. Tap through and watch what changes.</p>
+    <div id="days">
+      <div class="pills" role="group" aria-label="Pick a day"></div>
+      <figure class="real"><a href="https://www.weather.gov/bmx/event_12062026"><span class="shot"><img src="data/trust/december-4.webp" width="1280" height="720" loading="lazy" alt=""></span><figcaption><span id="days-cap"></span> <b>See it on the Weather Service's site</b></figcaption></a></figure>
+      <p class="say" aria-live="polite"></p>
+    </div>
+    <h3>What happened</h3>
+    <p><q>Numerous severe thunderstorms impacted Central Alabama on Sunday, December 6, 2026, with 14 tornadoes being confirmed.</q> All three forecasts said level 3 of 5. None of them said "red alert."</p>
+    <p class="fine">Quote from <a href="https://www.weather.gov/bmx/event_12062026">the National Weather Service in Birmingham</a>, word for word.</p>
+  </section>
+
+  <section>
+    <h2>How far ahead can a forecast see?</h2>
+    <p>If a post names a storm two or three weeks away, remember these numbers from NOAA, the agency the Weather Service is part of.</p>
+    <ul class="ahead">
+      <li style="--p:90%"><b>5 days</b><i></i><span>Right about 90% of the time</span></li>
+      <li style="--p:80%"><b>7 days</b><i></i><span>Right about 80% of the time</span></li>
+      <li style="--p:50%"><b>10 days or more</b><i></i><span>Right about half the time</span></li>
+    </ul>
+    <p class="fine">From <a href="https://www.nesdis.noaa.gov/about/k-12-education/weather-forecasting/how-reliable-are-weather-forecasts">NOAA's page on how reliable forecasts are</a>. They cover weather in general, not only severe storms.</p>
+    <p>James Spann <a href="https://alabamaweathernetwork.com/the-social-media-ologist-dilemma/">wrote in 2016</a>: <q>There is very little skill in a SPECIFIC forecast beyond seven days.</q></p>
+    <p>Real forecasters also say when they don't know. When the Storm Prediction Center can't tell yet, its <a href="https://www.spc.noaa.gov/products/exper/day4-8/">four to eight day outlook</a> says <q>predictability too low.</q></p>
+  </section>
+
+  <section id="share">
+    <h2>Would you share it?</h2>
+    <p id="score">Five posts. Decide on each one.</p>
+    <ol>
+      <li>
+        <blockquote class="fake"><b>3 WEEKS OUT: HISTORIC TORNADO OUTBREAK FOR ALABAMA</b> Share before this gets deleted!!<small>Made-up example</small></blockquote>
+        <fieldset class="check" data-ok="1"><legend class="sr">Three weeks out: would you share it?</legend>
+          <button type="button" data-why="Look again. NOAA says a forecast 10 or more days out &quot;is only right about half the time.&quot; This one is 21 days out.">Share it</button>
+          <button type="button" data-why="Right. NOAA says a forecast 10 or more days out &quot;is only right about half the time.&quot; This one is 21 days out.">Don't share it</button>
+          <p class="why" aria-live="polite"></p></fieldset>
+      </li>
+      <li>
+        <p>Pretend it's <b>Saturday, December 5, 2026</b>. This is in your feed.</p>
+        <figure class="real"><span class="shot"><img src="data/trust/december-5.webp" width="1280" height="720" loading="lazy" alt="National Weather Service Birmingham graphic made December 5, 2026 at 1:58 AM. Severe storms likely Sunday, 9 AM to midnight, level 3 of 5, with maps of where and when."></span><figcaption>Old forecast: December 5, 2026. Not for today.</figcaption></figure>
+        <fieldset class="check" data-ok="0"><legend class="sr">The day before the storms: would you share it?</legend>
+          <button type="button" data-why="Right. It says who made it, which day, what hours and which towns, and it was made that morning.">Share it</button>
+          <button type="button" data-why="This one is good to share. It says who made it, which day, what hours and which towns, and it was made that morning.">Don't share it</button>
+          <p class="why" aria-live="polite"></p></fieldset>
+      </li>
+      <li>
+        <p>Now it's <b>four days later</b>, December 9. A friend posts that same picture and writes "Y'all be careful Sunday!"</p>
+        <fieldset class="check" data-ok="1"><legend class="sr">Four days later: would you share it?</legend>
+          <button type="button" data-why="Look again. The forecast was real, but that Sunday is over. The date is in the bottom right corner.">Share it</button>
+          <button type="button" data-why="Right. The forecast was real, but that Sunday is over. The date is in the bottom right corner.">Don't share it</button>
+          <p class="why" aria-live="polite"></p></fieldset>
+      </li>
+      <li>
+        <blockquote class="fake"><b>THIS IS HEADED RIGHT FOR US</b><img src="data/storms/selma/rain.png" width="720" height="540" loading="lazy" alt="A radar picture of heavy rain with no town names, no date and no time."><small>Made-up post. The radar picture is from an old storm.</small></blockquote>
+        <fieldset class="check" data-ok="1"><legend class="sr">A radar picture with no date: would you share it?</legend>
+          <button type="button" data-why="Look again. There's no date, no town and no name on it. The radar picture is real, but it's from Selma on January 12, 2023.">Share it</button>
+          <button type="button" data-why="Right. There's no date, no town and no name on it. The radar picture is real, but it's from Selma on January 12, 2023.">Don't share it</button>
+          <p class="why" aria-live="polite"></p></fieldset>
+        <p class="after" hidden><a href="radar.html?storm=selma">See that storm on our radar</a></p>
+      </li>
+      <li>
+        <p>A post has the National Weather Service logo on it, but you've never heard of the account that posted it.</p>
+        <fieldset class="check" data-ok="1"><legend class="sr">A logo from an account you don't know: what would you do?</legend>
+          <button type="button" data-why="Look again. The Weather Service says it sees people &quot;use official looking templates from the National Weather Service for irresponsible or simply fake forecasts.&quot;">Share it. It has the logo</button>
+          <button type="button" data-why="Right. The Weather Service says it sees people &quot;use official looking templates from the National Weather Service for irresponsible or simply fake forecasts.&quot;">Check weather.gov first</button>
+          <p class="why" aria-live="polite"></p></fieldset>
+        <p class="after fine" hidden>Quote from <a href="https://www.weather.gov/media/tbw/workouts/2021feb09_ww_models.pdf">the National Weather Service in Tampa Bay</a>, 2021.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="end">
+    <h2>Not sure about a post?</h2>
+    <p>Type in your town and see what the Weather Service is saying right now.</p>
+    <p><a class="button main keep" href="index.html">What about my town?</a></p>
+  </section>
+</main>
+<script src="core.js?v=38b6009f"></script>
+<script src="trust.js?v=88ce6d6d"></script>
+</body>
+</html>
