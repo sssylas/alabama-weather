@@ -8,19 +8,19 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sssylas.github.io/alabama-weather/">
 <meta property="og:title" content="What about my town?">
-<meta property="og:description" content="Type your Alabama town to see today's warnings, the storm risk, and where you are on the map.">
+<meta property="og:description" content="Type your Alabama town to see its forecast, today's warnings, the storm risk, and where you are on the map.">
 <meta property="og:image" content="https://sssylas.github.io/alabama-weather/data/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A map of Alabama that says: What about my town?">
 <meta name="twitter:card" content="summary_large_image">
 <title>What about my town? Alabama weather by town</title>
-<meta name="description" content="Type your Alabama town to see current weather warnings, the severe storm risk, and where you are on the map.">
+<meta name="description" content="Type your Alabama town to see its forecast, current weather warnings, the severe storm risk, and where you are on the map.">
 <link rel="preconnect" href="https://tiles.openfreemap.org">
 <link rel="icon" href="data/icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=c81cd9a8">
+<link rel="stylesheet" href="style.css?v=6154e0ae">
 </head>
 <body class="home">
 <header class="site">
@@ -43,10 +43,10 @@
       <ul id="hits" role="listbox" aria-label="Matching towns" hidden></ul>
     </form>
     <p id="note" role="status"></p>
-    <p id="h-county">Alabama</p>
+    <p id="spot"><span id="h-county">Alabama</span> <a id="all" href="index.html?alabama" hidden>See all of Alabama</a></p>
   </div>
 
-  <p id="intro">Type your city or town, use your location, or tap anywhere on the map. Zoom in to see street names.</p>
+  <p id="intro">Type your city or town to get its own forecast and warnings, or see all of Alabama below.</p>
 
   <div id="answer" class="none">
     <section id="a" aria-label="Answer">
@@ -62,6 +62,13 @@
       <ul id="alerts"></ul>
     </section>
 
+    <section id="now" aria-live="polite"></section>
+    <section id="state">
+      <h2>The forecast for Alabama</h2>
+      <p class="fine">Word for word from National Weather Service forecasters. Times are Central. Find your part of the state.</p>
+      <div id="parts"></div>
+    </section>
+
     <section id="live" aria-label="Live map">
       <h2>Live map</h2>
       <div id="mapwrap">
@@ -74,18 +81,20 @@
       </div>
     </section>
 
+    <div id="right">
+      <section id="forecast"></section>
+      <section id="m">
+        <h2 id="maps-day">Storm risk</h2>
+        <div id="maps"></div>
+        <div id="more"></div>
+      </section>
+    </div>
+
     <section id="c">
       <header><h2>Storm outlook</h2><a href="https://www.spc.noaa.gov/">Storm Prediction Center</a></header>
       <div id="chart"></div>
       <p id="later" class="fine" hidden></p>
       <p id="storms-off" hidden>The storm outlook can't be checked right now.</p>
-    </section>
-
-    <section id="m">
-      <h2 id="maps-day">Storm maps</h2>
-      <div id="tabs" role="group" aria-label="Storm map"></div>
-      <div id="maps"></div>
-      <div id="more"></div>
     </section>
 
     <section id="w">
@@ -135,13 +144,14 @@
     <p id="by" hidden></p>
     <p><a href="about.html">About this site</a></p>
     <p>Test version. Don't rely on it as your only way to get warnings. Keep phone alerts on, and have a weather radio.</p>
-    <p>Warnings: <a href="https://www.weather.gov/">National Weather Service</a>. Storm risk and threat maps: <a href="https://www.spc.noaa.gov/">Storm Prediction Center</a>. This site isn't run by either one.</p>
+    <p>Forecasts and warnings: <a href="https://www.weather.gov/">National Weather Service</a>. Storm risk and threat maps: <a href="https://www.spc.noaa.gov/">Storm Prediction Center</a>. This site isn't run by either one.</p>
   </footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
-<script src="core.js?v=a5fe1b9c"></script>
-<script src="storms.js?v=8a9000f0"></script>
-<script src="warnings.js?v=a5004e6c"></script>
-<script src="home.js?v=1ae5656b"></script>
+<script src="core.js?v=7cde76da"></script>
+<script src="storms.js?v=77e044c9"></script>
+<script src="warnings.js?v=0871e8d0"></script>
+<script src="forecast.js?v=44c3aebe"></script>
+<script src="home.js?v=40b6690f"></script>
 </body>
 </html>

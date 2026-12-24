@@ -2,10 +2,11 @@
 'use strict';
 /* If anything goes wrong while checking, say so. An old "no warnings" must never stay on screen. */
 function render() {
-  if (!place) return;
+  if (!place) return landing();
   try { renderStatus(); } catch (e) { console.error('Check failed', e); $('alerts').replaceChildren(); $('facts').replaceChildren(); $('tag').textContent = $('also').textContent = ''; cantCheck(); }
   try { renderToday(); renderStorms(); $('m').hidden = $('chart').hidden = false; $('storms-off').hidden = true; }
   catch (e) { console.error('Storms failed', e); drawn = ''; $('today').replaceChildren(); $('m').hidden = $('chart').hidden = $('later').hidden = true; $('storms-off').hidden = false; }
+  renderForecast();
   /* During a warning the live map comes right after it, before any other alerts and the outlook. */
   const warned = $('status').className === 'warning', spot = $(warned ? 'live' : 'facts');
   $('answer').classList.toggle('warned', warned);
@@ -15,9 +16,13 @@ function render() {
 function cantCheck() {
   $('status').className = 'unknown';
   $('headline').textContent = 'Warnings can\'t be checked right now';
-  $('advice').replaceChildren('This does not mean you\'re in the clear. Check ', el('a', { href: 'https://www.weather.gov/', textContent: 'weather.gov' }), ', local TV or a weather radio.');
-  $('updated').textContent = live.alertsAt ? `Last checked at ${clock(live.alertsAt)}. Trying again every minute.` : 'Trying again every minute.';
+  $('advice').replaceChildren(...notClear());
+  $('updated').textContent = checked(false);
 }
+const notClear = () => ['This does not mean you\'re in the clear. Check ', el('a', { href: 'https://www.weather.gov/', textContent: 'weather.gov' }), ', local TV or a weather radio.'];
+const checked = fresh => fresh ? `Checked at ${clock(live.alertsAt)}. Rechecks every minute.` : live.alertsAt ? `Last checked at ${clock(live.alertsAt)}. Trying again every minute.` : 'Trying again every minute.';
+/* A square in the warning's color on the live map, so it's clear which shape is which. */
+const swatch = e => { if (!EVENTS[e]) return ''; const i = el('i'); i.style.background = EVENTS[e]; return i; };
 /* Only touch the page when something changed, so the minute-by-minute check never moves what someone is reading. */
 function swap(id, kids) {
   const next = el('div', {}, ...kids);
@@ -54,12 +59,10 @@ function renderStatus() {
     const watch = found.some(x => / Watch$/.test(x.a.properties.event)), but = [near.length && `${near.length > 1 ? 'warnings' : 'a warning'} close by`, watch && 'a watch for here'].filter(Boolean);
     put('advice', but.length ? `But there ${near.length > 1 ? 'are' : 'is'} ${list(but)}.` : '');
   }
-  put('updated', `Checked at ${clock(live.alertsAt)}. Rechecks every minute.`);
+  put('updated', checked(true));
   swap('facts', warn ? [fold(`${keyOf(top.a)} top`, 'More about this warning', false, ...inside(place, top.a, 'top'))] : []);
   /* The rest fold up: your other warnings, then warnings close by, then watches and advisories. */
   const kind = e => / Warning$/.test(e) ? 'warning' : / Watch$/.test(e) ? 'watch' : '';
-  /* The square is the warning's color on the live map, so it's clear which shape is which. */
-  const swatch = e => { if (!EVENTS[e]) return ''; const i = el('i'); i.style.background = EVENTS[e]; return i; };
   const bar = (cls, a, title, when, line, ...more) => el('li', { className: cls }, fold(keyOf(a), [el('span', {}, el('b', {}, swatch(a.properties.event), title), when), line ? el('span', { className: 'fine', textContent: line }) : ''], false, ...more, ...inside(place, a, cls === 'near' ? 'near' : '')));
   const rest = found.slice(warn ? 1 : 0).map(({ a, part }) => {
     const e = a.properties.event, tag = strong(a);
@@ -129,12 +132,12 @@ async function choose(p, move = true) {
   $('h-town').textContent = `${plain}?`;
   $('h-county').textContent = countyWord(p.co.map(cName));
   $('q').value = p.town ? p.name : ''; $('q').placeholder = p.town ? 'your city' : 'this spot'; fitName();
-  $('intro').hidden = true; $('answer').classList.remove('none');
+  $('intro').hidden = true; $('all').hidden = false; $('answer').classList.remove('none');
   $('copy').hidden = !p.town;
   remember(p.town ? p.s : null);
   history.replaceState(null, '', p.town ? `?town=${p.s}` : location.pathname);
   document.title = p.town ? `What about ${p.name}? Alabama weather by town` : 'What about my town? Alabama weather by town';
-  day = 0; picked = null; describe(p); render(); map?.resize(); drawAlerts(); drawRisk(); showPlace(move);
+  day = 0; picked = null; describe(p); refreshForecast(); render(); map?.resize(); drawAlerts(); drawRisk(); showPlace(move);
 }
 function chooseTown(t) { $('note').textContent = ''; return choose(asPlace(t)); }
 function chooseSpot(c, move) {
@@ -279,7 +282,8 @@ function onRisk() { render(); drawRisk(); }
   if (!await loadPlaces()) { $('note').textContent = 'The town list didn\'t load. Check your connection and reload the page.'; return; }
   addLayers();
   const { asked, town } = startTown();
-  if (town) chooseTown(town); else if (asked) $('note').textContent = 'That link doesn\'t match an Alabama town. Type your town instead.';
+  if (asked && !town) $('note').textContent = 'That link doesn\'t match an Alabama town. Type your town instead.';
+  if (town) chooseTown(town); else { render(); refreshForecast(); }
   keepAlertsFresh();
   keepStormsFresh();
   refreshNext(); setInterval(refreshNext, REFRESH);

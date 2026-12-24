@@ -127,6 +127,8 @@ async function refreshNext() {
   } catch (e) { console.warn('Next-door warnings failed', e); }
 }
 function everywhere() {
+  /* With no town picked, the map is only about Alabama. */
+  if (!place) return current().filter(a => codes(a).some(u => counties.byId[u]));
   /* The two lists load at different moments, so one can hold an older copy of the same drawn warning. Keep the newest. */
   const next = Date.now() - (live.nextAt || 0) < STALE ? current(live.next) : [], seen = new Set(), id = a => a.geometry ? keyOf(a) : a.properties.id;
   return [...current(), ...next].sort((a, b) => new Date(b.properties.sent) - new Date(a.properties.sent)).filter(a => !seen.has(id(a)) && seen.add(id(a)));

@@ -202,6 +202,7 @@ function remember(slug) {
 }
 function startTown() {
   const asked = new URLSearchParams(location.search).get('town');
+  if (new URLSearchParams(location.search).has('alabama')) return { asked: null, town: null }; /* "See all of Alabama" */
   const find = s => s && towns.find(x => x.s === s.toLowerCase());
   return { asked, town: find(asked) || (asked ? null : find(store.get('town'))) };
 }

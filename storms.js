@@ -222,7 +222,7 @@ function readMap(d, k) {
 }
 const NAME = { cat: 'Storm risk', torn: 'Tornado', wind: 'Wind', hail: 'Hail', prob: 'Any severe weather' };
 const phone = matchMedia('(max-width: 800px)');
-let tab = 'cat', drawn = ''; /* the map picked on a phone, and what the section last showed */
+let drawn = ''; /* what the section last showed */
 function pickDay(i) { day = i; renderStorms(); drawRisk(); }
 /* The town's number, for the chart and above each map. */
 function number(k, d, x) {
@@ -253,38 +253,34 @@ function chart(days) {
   })));
   return el('table', {}, el('caption', { className: 'sr', textContent: 'Storm risk and threats by day' }), el('thead', {}, el('tr', {}, el('td'), ...head)), el('tbody', {}, ...rows));
 }
-function card(k, d) {
+function card(k, d, title = KINDS[k]?.name) {
   const x = readMap(d, k), says = !x.fs ? '' : k === 'cat' ? sitsLevel(place, x.fs, d.r) : sitsWhere(place, x.fs, x.t, k);
   const note = k === 'cat' ? '' : [k === 'prob' ? 'This far out, there\'s one map for everything.' : '', x.big ? `Striped: intensity level ${x.big} of ${KINDS[k].top}.` : ''].filter(Boolean).join(' ');
   const map = x.fs && states ? el('button', { type: 'button', className: 'big', title: 'Show this on the live map', onclick: () => showThreat(k) }, stormMap(place, k, x.fs, d.r, says, d.j)) : '';
-  return el('article', { className: 'card' }, el('header', {}, el('h3', { textContent: k === 'cat' ? NAME.cat : KINDS[k].name }), number(k, d, x)), map, x.fs ? steps(k, x.fs, x.n) : '', says ? el('p', { textContent: says }) : '', x.fs ? means(place, k, x, d.r) : '', note ? el('p', { className: 'fine', textContent: note }) : '');
+  return el('article', { className: 'card' }, el('header', {}, el('h3', { textContent: title }), number(k, d, x)), map, x.fs ? steps(k, x.fs, x.n) : '', says ? el('p', { textContent: says }) : '', x.fs ? means(place, k, x, d.r) : '', note ? el('p', { className: 'fine', textContent: note }) : '');
 }
 function renderStorms() {
-  const days = [0, 1, 2].map(dayInfo), d = days[day], kinds = d.t ? ['cat', ...DAYS[d.j]] : [], late = !!d.t && !day && spcTime(d.t.VALID) > new Date(), said = d.t ? summaryFor(d.j) : '';
-  if (!kinds.includes(tab)) tab = kinds.includes('prob') && tab !== 'cat' ? 'prob' : 'cat';
+  const days = [0, 1, 2].map(dayInfo), d = days[day], kinds = d.t ? DAYS[d.j] : [], late = !!d.t && !day && spcTime(d.t.VALID) > new Date(), said = d.t ? summaryFor(d.j) : '';
   /* The maps are a lot to draw, so only draw again when something on them changed, not every minute. */
-  const now = JSON.stringify([place.name, place.c, !!place.shape, day, tab, phone.matches, !!states, live.riskTried, live.threatTried, days.map(x => [x.j, x.name, x.t?.ISSUE, x.r && x.r.n, x.t && DAYS[x.j].map(k => areasOf(x.j, k) && about(live.threat[x.j][k]).ISSUE)]), said, late, dayKey(new Date())]);
+  const now = JSON.stringify([place.name, place.c, !!place.shape, day, !!states, live.riskTried, live.threatTried, days.map(x => [x.j, x.name, x.t?.ISSUE, x.r && x.r.n, x.t && DAYS[x.j].map(k => areasOf(x.j, k) && about(live.threat[x.j][k]).ISSUE)]), said, late, dayKey(new Date())]);
   if (now === drawn) return;
   drawn = '';
   $('chart').replaceChildren(chart(days));
   $('later').hidden = !late;
   $('later').textContent = late ? `This outlook starts at ${clock(spcTime(d.t.VALID))}. Before then, go by the watches and warnings above.` : '';
-  $('maps-day').textContent = `${d.name}'s storm maps`;
-  $('tabs').replaceChildren(...(phone.matches ? kinds.map((k, i) => {
-    const b = el('button', { type: 'button', textContent: k === 'cat' ? 'Risk' : k === 'prob' ? 'Severe' : NAME[k], onclick: () => { tab = k; renderStorms(); $('tabs').children[i].focus(); } });
-    b.setAttribute('aria-pressed', k === tab);
-    return b;
-  }) : []));
-  $('maps').replaceChildren(...(d.t ? (phone.matches ? [tab] : kinds).map(k => card(k, d)) : [el('p', { textContent: live.riskTried ? 'The storm outlook for this day can\'t be checked right now.' : 'Checking the storm outlook…' })]));
-  /* Every quote here is the Storm Prediction Center's own words. */
-  const striped = d.t && DAYS[d.j].some(k => areasOf(d.j, k)?.some(bigOf));
+  $('maps-day').textContent = `${d.name}'s storm risk`;
+  /* One map, since four at once confused people. The rest are a tap away. Every quote here is the Storm Prediction Center's own words. */
+  const striped = kinds.some(k => areasOf(d.j, k)?.some(bigOf));
+  $('maps').replaceChildren(...(d.t ? [
+    card('cat', d, place.town ? shortName(place.name) : 'Your spot'),
+    fold('others', kinds.length > 1 ? 'See the tornado, wind and hail maps' : 'See the severe weather map', false, el('div', { className: 'others' }, ...kinds.map(k => card(k, d)),
+      striped ? el('p', { className: 'fine', textContent: 'Stripes mark their intensity levels, which show "increasing intensity of significant severe hazards, should severe hazards occur."' }) : ''))
+  ] : [el('p', { textContent: live.riskTried ? 'The storm outlook for this day can\'t be checked right now.' : 'Checking the storm outlook…' })]));
   $('more').replaceChildren(...(d.t ? [
     el('p', { className: 'fine', textContent: 'The levels and percentages are the Storm Prediction Center\'s. Flooding isn\'t included in them.' }),
-    striped ? el('p', { className: 'fine', textContent: 'Stripes mark their intensity levels, which show "increasing intensity of significant severe hazards, should severe hazards occur."' }) : '',
     fold('said', 'Read the forecaster\'s summary', false, said ? el('p', {}, el('b', { textContent: `${d.name}'s forecast, for the whole country` }), el('q', { textContent: said })) : '', el('p', {}, el('a', { href: WORDS(d.j + 1), textContent: 'Full outlook at the Storm Prediction Center' }))),
     el('p', { className: 'fine', textContent: `Storm Prediction Center outlook for ${day || late ? `${untilWord(d.from)} to ${untilWord(d.to)}` : `now until ${untilWord(d.to)}`}. Updated ${clock(spcTime(d.t.ISSUE))}${dayKey(spcTime(d.t.ISSUE)) === dayKey(new Date()) ? '' : ` ${fmt(spcTime(d.t.ISSUE), { weekday: 'long' })}`}, Central time.` })
   ] : []));
   drawn = now;
 }
-phone.addEventListener('change', () => { if (place) render(); });
 const untilWord = x => `${fmt(x, { weekday: 'long' })} ${fmt(x, { hour: 'numeric' })}`;
