@@ -13,7 +13,7 @@
 <link rel="icon" href="data/icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style-9c5d5f8b.css">
+<link rel="stylesheet" href="style-5d5578ed.css">
 </head>
 <body class="app radar">
 <header class="site">
@@ -49,10 +49,21 @@
     <div id="views" role="group" aria-label="Radar views"></div>
     <article id="read"></article>
     <footer>
-      <p id="by" hidden></p>
-      <p><a href="about.html">About this site</a></p>
-      <p>Test version. A meteorologist hasn't checked this page yet.</p>
-      <p>Radar: <a href="https://radar.weather.gov/">National Weather Service and NOAA</a>. Some views use the <a href="https://registry.opendata.aws/noaa-nexrad/">public copy of the Weather Service's radar files</a>. This site isn't run by either one.</p>
+      <div class="safe">
+        <p><b>Don't rely on this site as your only way to get warnings.</b> Keep phone alerts on, and have a weather radio.</p>
+      </div>
+      <div class="from">
+        <p><b>About this page</b></p>
+        <p>Radar: <a href="https://radar.weather.gov/">National Weather Service and NOAA</a>. Some views use the <a href="https://registry.opendata.aws/noaa-nexrad/">public copy of the Weather Service's radar files</a>. A meteorologist hasn't checked this page yet.</p>
+      </div>
+      <nav aria-label="About and terms">
+        <a href="about.html">About this site</a>
+        <a href="terms.html">Terms and privacy</a>
+      </nav>
+      <div class="made">
+        <p><b>Made by Sylas Ingram.</b> Developer-made alongside AI assistance, for a faster launch and production.</p>
+        <p>© 2026 Sylas Ingram. Test version. Not run or endorsed by the National Weather Service or the Storm Prediction Center.</p>
+      </div>
     </footer>
   </section>
   <section id="mapwrap" aria-label="Radar map">
@@ -72,7 +83,7 @@
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
-<script src="core-1b740392.js"></script>
+<script src="core-4b066c44.js"></script>
 <script src="nexrad-e2f4c98c.js"></script>
 <script src="sweep-699c192e.js"></script>
 <script src="radar-a8843e31.js"></script>

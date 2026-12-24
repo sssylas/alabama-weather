@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5cb7f5">
+<script>/* Light or dark, set before anything shows: what this person picked last, or what their device uses. */
+{ let m; try { m = localStorage.getItem('mode'); } catch { } document.documentElement.dataset.mode = m || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }</script>
+<meta name="robots" content="noindex">
+<title>Terms and privacy: Alabama weather by town</title>
+<meta name="description" content="The rules for using this site, what it can't promise, and what it does with your information.">
+<link rel="icon" href="data/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&display=swap">
+<link rel="stylesheet" href="style-5d5578ed.css">
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="index.html" aria-label="What About home"><i class="mark" aria-hidden="true"></i></a>
+  <div class="ask">
+    <label class="about" for="q">What about<span class="sr"> which Alabama town?</span></label>
+    <form id="search" role="search" autocomplete="off">
+      <div class="field"><input id="q" type="text" placeholder="your city" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" enterkeyhint="search" spellcheck="false"><b aria-hidden="true">?</b></div>
+      <button type="submit" id="go">Go</button>
+      <ul id="hits" role="listbox" aria-label="Matching towns" hidden></ul>
+      <p id="hint" role="status"></p>
+    </form>
+  </div>
+  <nav aria-label="Main">
+    <a href="index.html">My Town</a>
+    <a href="radar.html">Radar</a>
+    <a href="geography.html">Geography</a>
+    <a href="practice.html">Practice</a>
+    <a href="basics.html">Basics</a>
+    <a href="trust.html">Trust</a>
+  </nav>
+  <button type="button" id="mode"><span></span></button>
+</header>
+<main id="about">
+  <h1>Terms and privacy</h1>
+  <p class="hello">The short version: this site is free, and it's for information and learning. It isn't an official source. It can be wrong, late or down, so don't make it your only way to get warnings. It has no accounts, no ads and no trackers.</p>
+  <p class="fine">Last updated December 24, 2026. By using this site, you agree to these terms. If you don't agree, please don't use it.</p>
+
+  <h2>Don't rely on this site alone</h2>
+  <ul>
+    <li>This site can't alert you. It only shows warnings while you have it open.</li>
+    <li>What it shows can be late, incomplete, wrong or missing. The official sources, your internet, your phone or this site can each have a problem.</li>
+    <li>If this site says something different from the National Weather Service or your local officials, go by them.</li>
+    <li>Town outlines, distances and your spot on the map are estimates.</li>
+    <li>Practice warnings and some of the examples in the lessons are made up. They say so.</li>
+    <li>The lessons are for learning. A meteorologist hasn't checked them yet.</li>
+  </ul>
+
+  <h2>No guarantees</h2>
+  <p>This site is provided "as is" and "as available," with no warranties of any kind, express or implied. That includes any implied warranties of merchantability, fitness for a particular purpose, accuracy and non-infringement.</p>
+
+  <h2>Limits on responsibility</h2>
+  <p>To the fullest extent the law allows, Sylas Ingram isn't liable for any injury, death, property damage, loss or other harm that comes from using this site, not being able to use it, or relying on anything on it. If the law doesn't allow one of these limits, the rest still apply. Alabama law applies to these terms.</p>
+
+  <h2>Who runs this site</h2>
+  <p>Sylas Ingram made this site and runs it personally. It isn't run, approved or endorsed by the National Weather Service, the Storm Prediction Center, NOAA, or any TV station, weather company or employer. Nothing on it is insurance advice or an offer of insurance.</p>
+  <p>The forecasters named on the <a class="keep" href="trust.html">Trust</a> page are there because they share weather information with the public. Being listed doesn't mean they run or endorse this site.</p>
+
+  <h2>Your privacy</h2>
+  <p>This site doesn't ask for your name, email or phone number. It has no accounts, ads or trackers, and it doesn't set cookies. Nothing about you is sent to Sylas.</p>
+  <h3>What stays on your device</h3>
+  <p>Your browser remembers the last town you picked, light or dark, and your progress in the lessons, Geography and Practice. Clearing this site's data in your browser erases it.</p>
+  <h3>Your location</h3>
+  <p>The site only uses your location if you press "Use my location" and your device allows it. Your spot is checked on your own device. It isn't saved or sent to this site. The National Weather Service is asked for the forecast at the closest town, not at your spot. The map does load the streets around you from OpenFreeMap.</p>
+  <h3>Services this site uses</h3>
+  <p>Like any website, opening a page connects your device to the services behind it. They can see your internet address (IP address), and each one has its own privacy rules.</p>
+  <ul>
+    <li>GitHub hosts the site. It says a visitor's IP address <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages">is logged and stored for security purposes</a>.</li>
+    <li>The National Weather Service, the Storm Prediction Center and NOAA send the weather.</li>
+    <li><a href="https://openfreemap.org/privacy/">OpenFreeMap</a> sends the street map.</li>
+    <li><a href="https://developers.google.com/fonts/faq/privacy">Google Fonts</a> sends the lettering, and jsDelivr sends the map software.</li>
+    <li>Amazon Web Services sends some of the public radar files.</li>
+  </ul>
+  <p>Links to Facebook, X, YouTube and other sites go by those sites' rules once you open them.</p>
+
+  <h2>Who owns what</h2>
+  <ul>
+    <li>Forecasts, warnings, outlooks, radar and graphics from the National Weather Service, the Storm Prediction Center and NOAA are U.S. government material. This site doesn't claim any copyright in them, and they aren't subject to copyright protection.</li>
+    <li>This site's own writing, design, drawings and code are © 2026 Sylas Ingram. Please ask before copying them. Linking to the site is always fine.</li>
+    <li>Streets: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, through OpenFreeMap and OpenMapTiles. Landmarks: OpenStreetMap and Wikipedia. Towns, counties, roads and rivers: US Census Bureau.</li>
+    <li>Names, logos and quotes from news stations and other groups belong to them.</li>
+  </ul>
+
+  <h2>How this site was made</h2>
+  <p>Sylas Ingram designed this website and wrote some of its code by hand. It was developer-made alongside AI assistance, for a faster launch and production. The warnings, watches, forecasts and storm risk aren't written by AI. They come from the National Weather Service and the Storm Prediction Center.</p>
+
+  <h2>Changes and contact</h2>
+  <p>These terms can change as the site grows. The date at the top shows the last update. If you find a mistake, or want something fixed or taken down, <a href="https://github.com/sssylas/alabama-weather/issues">report it on this site's GitHub page</a>.</p>
+</main>
+<footer>
+  <div class="safe">
+    <p><b>Don't rely on this site as your only way to get warnings.</b> Keep phone alerts on, and have a weather radio.</p>
+  </div>
+  <nav aria-label="About and terms">
+    <a href="about.html">About this site</a>
+    <a href="terms.html" aria-current="page">Terms and privacy</a>
+  </nav>
+  <div class="made">
+    <p><b>Made by Sylas Ingram.</b> Developer-made alongside AI assistance, for a faster launch and production.</p>
+    <p>© 2026 Sylas Ingram. Test version. Not run or endorsed by the National Weather Service or the Storm Prediction Center.</p>
+  </div>
+</footer>
+<script src="core-4b066c44.js"></script>
+<script>justAsk();</script>
+</body>
+</html>
