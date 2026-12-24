@@ -6,16 +6,17 @@
 <meta name="theme-color" content="#0f1a2c">
 <meta name="robots" content="noindex">
 <title>Weather basics for Alabama</title>
-<meta name="description" content="Short lessons on watches, warnings, storm risk levels, where to shelter and flood safety.">
+<meta name="description" content="Short lessons on watches, warnings, storm risk levels, where to shelter, flood safety and how to read radar.">
 <link rel="icon" href="data/icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=6154e0ae">
+<link rel="stylesheet" href="style.css?v=eb6d294d">
 </head>
 <body>
 <header class="site">
-  <a class="mark" href="index.html" aria-label="Home"></a>
+  <a class="brand" href="index.html"><i class="mark" aria-hidden="true"></i><b>Alabama weather by town</b></a>
   <nav aria-label="Main">
     <a href="index.html">What About</a>
+    <a href="radar.html">Radar</a>
     <a href="geography.html">Geography</a>
     <a href="practice.html">Practice</a>
     <a href="basics.html" aria-current="page"><span class="wide">Weather </span>Basics</a>
@@ -26,7 +27,7 @@
   <aside>
     <div>
       <h1>Weather basics</h1>
-      <p>Seven short lessons. Best on a quiet day, before you need them.</p>
+      <p>Twelve short lessons. Best on a quiet day, before you need them.</p>
     </div>
     <nav aria-label="Lessons">
       <ol id="toc">
@@ -37,6 +38,12 @@
         <li><a href="#ways">More than one way to get warnings</a></li>
         <li><a href="#floods">Water on the road</a></li>
         <li><a href="#seasons">Alabama's two storm seasons</a></li>
+        <li class="group" id="toc-radar">How to read radar</li>
+        <li><a href="#r-rain">Start with rain</a></li>
+        <li><a href="#r-velocity">Velocity: toward or away</a></li>
+        <li><a href="#r-srv">Storm Relative Velocity</a></li>
+        <li><a href="#r-cc">CC: are the shapes alike?</a></li>
+        <li><a href="#r-real">A real Alabama tornado</a></li>
       </ol>
     </nav>
   </aside>
@@ -153,6 +160,124 @@
         <p class="why" aria-live="polite"></p>
       </fieldset>
     </section>
+    <section class="lesson" id="r-rain">
+      <p class="unit">How to read radar</p>
+      <h2>Start with rain</h2>
+      <p>Before the colors, check three things:</p>
+      <ol class="three">
+        <li><b>The time.</b> A radar picture is a few minutes old, and storms keep moving.</li>
+        <li><b>Where you are.</b> Find your county, then your town. <a class="keep" href="geography.html">Practice that here</a>.</li>
+        <li><b>The outlines.</b> On our radar, a colored outline is a current storm warning.</li>
+      </ol>
+      <p>Now the colors. The numbers are called dBZ, and these are the Weather Service's general guidelines.</p>
+      <ul class="swatches">
+        <li><i style="background:linear-gradient(90deg, #6f82b0, #4a62a8, #5fa0cf, #36d63f)"></i><b>0 to 20</b><span>Very light precipitation or general clutter</span></li>
+        <li><i style="background:linear-gradient(90deg, #36d63f, #10c414, #0f5a10)"></i><b>20 to 40</b><span>Light precipitation</span></li>
+        <li><i style="background:linear-gradient(90deg, #fce000, #eab22c, #ffb000)"></i><b>40 to 50</b><span>Moderate precipitation</span></li>
+        <li><i style="background:linear-gradient(90deg, #fb0000, #a81010 60%, #ffffff 72%, #e07cf5)"></i><b>50 to 65</b><span>Heavy precipitation or some hail</span></li>
+        <li><i style="background:linear-gradient(90deg, #ff7dff 40%, #a000ff 60%, #6500c8)"></i><b>Over 65</b><span>Extremely heavy precipitation including water-coated hail</span></li>
+      </ul>
+      <p><q>Remember that the radar does not directly measure rainfall intensity. It only measures the amount of power returned to the radar.</q></p>
+      <p class="fine">Quotes from <a href="https://www.noaa.gov/jetstream/reflectivity">JetStream, the National Weather Service's online weather school</a>, word for word.</p>
+      <fieldset class="check" data-ok="1">
+        <legend>You open a radar picture someone shared on Facebook. What do you check first?</legend>
+        <button type="button" data-why="Not this one. If the picture is old, the storm has moved since then.">The brightest color</button>
+        <button type="button" data-why="Right. Storms keep moving after the picture is taken.">The time on it</button>
+        <button type="button" data-why="Not this one. An old picture can be shared for hours.">How many people shared it</button>
+        <p class="why" aria-live="polite"></p>
+      </fieldset>
+    </section>
+    <section class="lesson" id="r-velocity">
+      <p class="unit">How to read radar</p>
+      <h2>Velocity: toward or away</h2>
+      <p>Velocity shows wind, not rain. <q>Since the radar is at a fixed location, it can only measure how fast a target is moving toward or away from the radar itself.</q></p>
+      <p><q>By convention, green colors indicate winds blowing toward the radar and velocity values are negative. Red colors indicate winds blowing away from the radar and velocity values are positive.</q></p>
+      <svg class="shape" viewBox="0 0 420 232" role="img" aria-label="A radar in the middle, with wind blowing from west to east. The west side is green, because the wind there blows toward the radar. The east side is red, because the wind there blows away from it.">
+        <path d="M210 12A93 93 0 0 0 210 198Z" fill="#0f9a1c"/><path d="M210 12A93 93 0 0 1 210 198Z" fill="#c01212"/>
+        <g stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M134 105H184M172 94 184 105 172 116"/><path d="M236 105H286M274 94 286 105 274 116"/></g>
+        <circle cx="210" cy="105" r="8" fill="#fff"/><g fill="#fff" font-size="17" font-weight="700"><text x="210" y="138" text-anchor="middle">Radar</text><text x="104" y="60" text-anchor="end">Toward</text><text x="316" y="60">Away</text></g>
+        <g fill="#d5deec" font-size="15"><text x="104" y="82" text-anchor="end">West side</text><text x="316" y="82">East side</text><text x="10" y="222">Example, wind from the west</text></g>
+      </svg>
+      <p>On our radar, the strongest wind toward the radar goes past green to pale blue, then dark blue. The strongest wind away goes past red to pink, then orange.</p>
+      <div class="speeds"><i style="background:linear-gradient(90deg, #1b2fd0 5%, #25c4f0 15%, #c9fbf3 22.5%, #3dff3d 30%, #00b400 40%, #0b5a10 48%, #6f7a70 49.5%, #7d6e70 50.5%, #6a0a0a 52%, #c00000 60%, #ff2a2a 70%, #ffb3cf 77.5%, #ffe08a 85%, #ff8a2a 95%)"></i><span>100 mph toward</span><span>0</span><span>100 mph away</span></div>
+      <p class="fine">Quotes from <a href="https://www.noaa.gov/jetstream/velocity">JetStream</a>, word for word.</p>
+      <fieldset class="check" data-ok="1">
+        <legend>Now the wind blows from the east instead. Which side of the radar turns green?</legend>
+        <button type="button" data-why="Not this one. With an east wind, the west side blows away from the radar, so it's red.">The west side</button>
+        <button type="button" data-why="Right. East of the radar, that wind blows toward it.">The east side</button>
+        <p class="why" aria-live="polite"></p>
+      </fieldset>
+    </section>
+    <section class="lesson" id="r-srv">
+      <p class="unit">How to read radar</p>
+      <h2>Storm Relative Velocity</h2>
+      <p>A fast storm carries its winds along with it, which can hide what the wind is doing inside the storm. <q>The storm relative velocity product subtracts out the fast storm motion and shows the winds relative to the storm.</q></p>
+      <p>What to look for is a couplet: strong wind toward the radar right beside strong wind away. That's bright green or blue touching bright red. <q>This very strong inbound/outbound ‘couplet’ indicates very strong rotation.</q></p>
+      <svg class="shape" viewBox="0 0 420 210" role="img" aria-label="A small bright green patch right beside a small bright red patch. The green side blows toward the radar and the red side blows away from it, so the wind is turning.">
+        <path d="M210 40C150 34 128 74 134 104 140 142 176 158 210 150Z" fill="#22d62c"/><path d="M210 40C270 34 292 74 286 104 280 142 244 158 210 150Z" fill="#f02020"/>
+        <g stroke="#0f1a2c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M172 66V124M160 111 172 124 184 111"/><path d="M248 124V66M236 79 248 66 260 79"/></g>
+        <g fill="#fff" font-size="17" font-weight="700"><text x="118" y="100" text-anchor="end">Toward</text><text x="302" y="100">Away</text></g>
+        <path d="M210 166V188M202 180 210 188 218 180" stroke="#d5deec" stroke-width="3" fill="none"/><g fill="#d5deec" font-size="15"><text x="228" y="184">The radar is this way</text><text x="10" y="200">Example, not real weather</text></g>
+      </svg>
+      <p>A couplet is a reason to look closer, not proof. <q>We say ‘possible’ because the radar doesn’t actually detect tornadoes.</q></p>
+      <p class="fine">Quotes from <a href="https://www.noaa.gov/jetstream/velocity">JetStream</a>, word for word.</p>
+      <fieldset class="check" data-ok="1">
+        <legend>Which of these is a couplet?</legend>
+        <button type="button" data-why="Not this one. That's wind blowing one way over a wide area.">Green across half the map</button>
+        <button type="button" data-why="Right. Strong wind toward the radar is right next to strong wind away from it.">Bright green right beside bright red</button>
+        <button type="button" data-why="Not this one. That's on the rain view, and it doesn't show which way the wind blows.">A big area of heavy rain</button>
+        <p class="why" aria-live="polite"></p>
+      </fieldset>
+    </section>
+    <section class="lesson" id="r-cc">
+      <p class="unit">How to read radar</p>
+      <h2>CC: are the shapes alike?</h2>
+      <p>CC is short for correlation coefficient. <q>Essentially, Correlation Coefficient shows how similar the targets are that are being sampled.</q></p>
+      <ul class="swatches">
+        <li><i style="background:linear-gradient(90deg, #d8381e, #a01020, #7a0c2c)"></i><b>Over 0.97</b><span>All rain, all snow</span></li>
+        <li><i style="background:linear-gradient(90deg, #1fae4a, #b7e02a, #ffe000, #ff9a1a)"></i><b>0.80 to 0.97</b><span>Hail, water coated hail, rain and snow mix, sleet and snow mix</span></li>
+        <li><i style="background:linear-gradient(90deg, #2a2f9e, #3f6fe0, #53c7f0)"></i><b>Under 0.80</b><span>Birds, buildings, bugs, smoke</span></li>
+      </ul>
+      <p>That's why forecasters check it in a tornado. <q>When tornadoes loft debris into the air, the radar samples these objects and sends information back to the receiver.</q> Debris comes in all shapes, so <q>CC drops significantly.</q></p>
+      <p>Low CC by itself doesn't mean a tornado. <q>This drop in CC must be co-located with a strong velocity couplet in order to be classified as a tornado debris signature. If they are not co-located, then a tornado cannot be confirmed.</q></p>
+      <p><q>While CC can be used to confirm a tornado, it does not predict tornadoes before they occur.</q></p>
+      <p class="fine">Quotes from <a href="https://www.noaa.gov/jetstream/dual-polarization">JetStream</a>, word for word.</p>
+      <fieldset class="check" data-ok="1">
+        <legend>You see a spot of low CC, but there's no couplet there. Is it a tornado?</legend>
+        <button type="button" data-why="Not this one. It could be birds, bugs or smoke.">Yes</button>
+        <button type="button" data-why="Right. &quot;If they are not co-located, then a tornado cannot be confirmed.&quot;">It can't be confirmed</button>
+        <p class="why" aria-live="polite"></p>
+      </fieldset>
+    </section>
+    <section class="lesson" id="r-real">
+      <p class="unit">How to read radar</p>
+      <h2>A real Alabama tornado</h2>
+      <p>On January 12, 2023, an EF2 tornado went through Selma. The Weather Service says it was on the ground from 12:04 to 12:31 PM. The Birmingham radar took these pictures at 12:18 PM.</p>
+      <p>Switch between the four views. One spot stands out in all of them. Can you find it?</p>
+      <div id="flip">
+        <div class="pills" role="group" aria-label="Radar views"></div>
+        <svg viewBox="0 0 600 600" role="img" aria-label="Radar picture of the storm at Selma"><image id="flip-pic" width="600" height="600" href="data/radar/selma-rain.png"/>
+          <g fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"><path d="M859.4,-291.2L859.9,-209L859.1,-204L685.1,-200.2L545.3,-207.6L520.2,-208.6L516,-207.4L510.4,-199.4L509.2,-194.2L510,-189.4L515.8,-186.2L517.5,-178.8L521,-176.2L512.9,-170L518.2,-155.6L521.9,-152L525.1,-141L524.7,-119.2L527.8,-112.8L525.9,-104.8L528.1,-98.8L533,-96L530.5,-92.2L533,-88.8L534,-75.6L537.9,-66.8L535.9,-61.2L539.3,-46L545.8,-34.4L542.6,-29L543.6,-20.4L547.5,-14.2L544.3,6.2L537.4,13.6L537.6,18.6L535.4,24L534.4,31.6L538.2,37.8L534.7,41L534.7,45.6L540.4,47.4L542.1,53.4L540.9,61.4L553.3,80.8L554.3,90.4L559.7,94.2L560.9,99.4L560.7,111L562.4,116.4L570.2,122L571.2,126.6L574.4,129.6L573.5,137.4L579.8,144.8L578.6,150.6L571,155.6L582.3,162.6L583.8,171L588.4,176L590.1,182.2L595.8,184.2L594,192.2L596.7,203.2L604.8,203.8L608.7,208.4L611,219L608.5,226.8L603.6,231.4L601.9,238.6L602.9,243.4L615.7,241.4L628.2,243L645,257L660,261.2L665.7,263.6L670.1,267.4L672.1,272.8L667.4,278L653.9,279.6L646.3,282L639.9,285.8L636.7,290.6L635.8,297.8L639.7,319.2L642.1,323.4L656.4,340L664.5,358.4L668.6,363.2L683.8,374L687.7,378.4L701.7,413.8L701.2,422.8L698,429L685,440.8L680.1,448L678.4,453.6L679.4,490L686.5,500L695.4,504.8L716.5,502.8L728.7,490.8L758.9,438.6L743.4,370.8L745.4,361L743.7,340.6L745.1,335L748.8,331.6L756.2,329.8L763.5,331.2L777.3,339.4L785.6,341.6L799.4,341.6L809.7,337.4L815.2,333.6L827,323.6L834.4,313.2L837.9,310.6L843,309.4L847.1,310.4L851.1,313.2L853.5,318.2L848.9,340.4L850.4,356.8L849.1,368.4L850.1,374.6L855.2,381.6L858.9,394.2L862.6,397.8L866.1,399.2L887.6,404.8"/><path d="M346.1,-206.6L494.5,-208.4L516,-207.4L520.2,-208.6L685.1,-200.2L859.1,-204L859.9,-209L859.4,-291.2"/><path d="M346.1,-206.6L328.9,-295.2L316.4,-250.4L317.9,-241.4L323.5,-230.6L323.3,-222.6L326,-215.6L319.1,-195L307.3,-174.2L299.5,-155.4L297.6,-131L298.1,-120L300.2,-113.4L300,-106.6L306.8,-97.6L309.5,-82.8L304.2,-70L298,-68L290.7,-63.6L285,-59.2L281.3,-51L255.4,-31.2L242.8,-24.2L240.6,-18.8L241.2,-13.6L239.4,-0.8L245,5L245.1,12L243.6,18.2L244.8,22.6L244.1,27.8L241.2,34.6L241.6,39.4L238.5,45L233.5,45.2L224.5,53.8L224,61.8L221.7,70.6L217.8,72.4L216.1,77L211.4,81.4L210.7,87.2L212.9,92L208.7,93.2L206.8,97.2L206.5,106.8L192.1,127.2L191.4,134.8L186.4,142L159.4,145L3.5,146L-19.3,151.2L-194,154.2L-296.9,642.8L-291.3,643.6L-285.7,642L-279,655L-280.3,663.2L-275.6,667.8L-278.1,673L-274.6,674.8L-268.5,675.2L-261.9,673.6L-256.7,677.8L-254.3,683.4L-254.3,698.8L-250.6,705.8L-244.9,709L-243.5,714.2L-238.6,713.6L-235.4,716.8L-238.8,724.8L-232.9,726L-227.8,724.6L-222.6,718.6L-217.5,722.8L-214.1,722.8L-210.1,720L-205.7,721.2L-201,719.6L-195.2,720.6L-191.9,723.6L-184.9,724.4L-178.2,729.4L-174.1,728L-173.8,722.8L-170.9,726.4L-169.9,730.2L-166,734L-170.1,742.6L-167,747.4L-168,752.8L-159.8,751.6L-159.4,757.8L-152.2,756.4L-151,763.4L-143.6,770L-139.3,776.6L-137.3,783.2L-131.2,786.4L-134.3,790L-130.6,793.2L-125.2,791.8L-121.3,786.4L-116.9,786L-115.7,792.2L-112.2,795.6L-110.8,804.2L-104.7,807.2L-107.3,811.8L-103,815.4L-105.9,821L-101.2,823.8L-101.5,830.2L-90,828L-84,824.2L-79.9,827.8L-78,831.6L-67.2,826.8L-64.4,831.2L-59.3,832.8L-60,839.8L-50.4,835.6L-49.2,840.6L-49.7,846.8L-52,853.4L-64.7,871.6L-61.3,877.2L-57.1,874.8L-47.7,873.6L-34.1,881.8L-22.5,893.6L-24,899.4L531.7,844.2L531.8,766L530.1,680.4L530.8,671.8L537.4,669.8L546.7,669.6L696.3,670.6L696.1,651L693.2,646L679.9,652L665.6,649L656.4,643.6L652,638.2L644.3,635.6L641.6,629.2L621.5,607.4L621,600L618.8,595.2L608.3,585.2L604.9,576L606.5,569.6L610,564.4L613.2,562L616.1,552.6L624.5,546.6L629.6,546.8L632.6,541.6L631.4,536.4L641.4,532L653.4,521.2L658.8,519.6L667.9,510.2L660,504.8L651,502.4L628.4,500.4L628.6,465L645.1,455.8L685,440.8L688.5,438.4L698,429L701.2,422.8L701.7,413.8L687.7,378.4L683.8,374L668.6,363.2L664.5,358.4L656.4,340L642.1,323.4L639.7,319.2L638,311.8L635.8,297.8L636.7,290.6L639.9,285.8L646.3,282L653.9,279.6L667.4,278L672.1,272.8L670.1,267.4L665.7,263.6L660,261.2L645,257L628.2,243L615.7,241.4L602.9,243.4L601.9,238.6L603.6,231.4L608.5,226.8L611,219L608.7,208.4L604.8,203.8L596.7,203.2L594,192.2L595.8,184.2L590.1,182.2L588.4,176L583.8,171L582.3,162.6L571,155.6L578.6,150.6L579.8,144.8L573.5,137.4L574.4,129.6L571.2,126.6L570.2,122L562.4,116.4L560.7,111L560.9,99.4L559.7,94.2L554.3,90.4L553.3,80.8L540.9,61.4L542.1,53.4L540.4,47.4L534.7,45.6L534.7,41L538.2,37.8L534.4,31.6L535.4,24L537.6,18.6L537.4,13.6L544.3,6.2L547.5,-14.2L543.6,-20.4L542.6,-29L545.8,-34.4L539.3,-46L535.9,-61.2L537.9,-66.8L534,-75.6L533,-88.8L530.5,-92.2L533,-96L528.1,-98.8L525.9,-104.8L527.8,-112.8L524.7,-119.2L525.1,-141L521.9,-152L518.2,-155.6L512.9,-170L521,-176.2L517.5,-178.8L515.8,-186.2L510,-189.4L509.2,-194.2L510.4,-199.4L516,-207.4L494.5,-208.4L346.1,-206.6"/><path d="M887.6,404.8L866.1,399.2L862.6,397.8L858.9,394.2L855.2,381.6L850.1,374.6L849.1,368.4L850.4,356.8L848.9,340.4L853.5,318.2L851.1,313.2L847.1,310.4L843,309.4L837.9,310.6L834.4,313.2L827,323.6L820.6,329.4L809.7,337.4L799.4,341.6L785.6,341.6L777.3,339.4L763.5,331.2L756.2,329.8L748.8,331.6L745.1,335L743.7,340.6L745.4,361L743.4,370.8L758.9,438.6L728.7,490.8L716.5,502.8L695.4,504.8L686.5,500L679.4,490L678.4,453.6L680.1,448L685,440.8L645.1,455.8L628.6,465L628.4,500.4L651,502.4L660,504.8L667.9,510.2L658.8,519.6L653.4,521.2L641.4,532L631.4,536.4L632.6,541.6L629.6,546.8L624.5,546.6L616.1,552.6L613.2,562L610,564.4L606.5,569.6L604.9,576L606.3,580.4L608.3,585.2L618.8,595.2L621,600L621.5,607.4L641.6,629.2L644.3,635.6L652,638.2L656.4,643.6L665.6,649L679.9,652L693.2,646L696.1,651L696.3,670.6L546.7,669.6L537.4,669.8L530.8,671.8L530.1,680.4L531.8,766"/><path d="M-194,154.2L-19.3,151.2L3.5,146L159.4,145L186.4,142L191.4,134.8L192.1,127.2L206.5,106.8L206.8,97.2L208.7,93.2L212.9,92L210.7,87.2L211.4,81.4L216.1,77L217.8,72.4L221.7,70.6L224,61.8L224.5,53.8L233.5,45.2L238.5,45L241.6,39.4L241.2,34.6L244.1,27.8L244.8,22.6L243.6,18.2L245.1,12L245,5L239.4,-0.8L241.2,-13.6L240.6,-18.8L242.8,-24.2L255.4,-31.2L281.3,-51L285,-59.2L290.7,-63.6L298,-68L304.2,-70L309.5,-82.8L306.8,-97.6L300,-106.6L300.2,-113.4L298.1,-120L297.6,-131L299.5,-155.4L307.3,-174.2L319.1,-195L326,-215.6L323.3,-222.6L323.5,-230.6L317.9,-241.4L316.4,-250.4L328.9,-295.2"/></g>
+          <path d="M222.2,327.4L223.7,332.8L227.7,332.2L232.3,338.2L230.8,347.2L239.6,340.8L247.7,351.6L266.6,339.6L318.2,326.2L344.6,310.2L353,311.2L361,318.4L367.5,333.6L366.7,322.2L372.6,321L373.1,324L376.5,325.6L380.5,324L378.3,320.6L382.1,313.6L392.5,307.4L394.9,308.4L395.1,298.4L424.8,286.2L424.9,283L424.1,266L408.1,274.4L360.6,273.8L363.3,257L359.9,257L359.8,247.8L362.3,244.8L362.3,239L351.5,239.2L351.3,232L366,231.8L366.2,217.2L356.4,217L352.7,219.2L345.8,231.6L306.2,232.2L304.1,229.8L296.1,229L296.5,232.2L292.1,232.4L292.1,240.6L286.3,240.8L285.8,248.4L278.7,248.8L274.3,252.2L282.3,259.2L279.1,262.6L278.7,276.8L249.5,271.4L249.3,290.6L240.2,291L240.2,293.8L242.6,292.8L242.6,303.2L248.3,306L248.5,313.6L250.7,313.6L250.5,322L232.5,334.8L227.2,326.8L222.2,327.4Z" fill="none" stroke="#ffc24d" stroke-width="3"/>
+          <text x="392.5" y="372" fill="#fff" stroke="#101a2c" stroke-width="6" paint-order="stroke" font-size="30" font-weight="700">Selma</text>
+          <g id="flip-ring" fill="none" hidden><circle cx="264" cy="298" r="46" stroke="#101a2c" stroke-width="11"/><circle cx="264" cy="298" r="46" stroke="#fff" stroke-width="5"/></g>
+        </svg>
+        <p id="flip-say" aria-live="polite"></p>
+        <button type="button" id="flip-show" class="main">Show me where</button>
+      </div>
+      <h3>Why the warning comes first</h3>
+      <p>Radar can't see everything. <q>At 100 miles from the radar, the velocity data that we’re looking at is nearly 12,000 feet above the ground.</q> Forecasters check more than one picture before they decide.</p>
+      <p>The tornado hit a daycare in Selma. <q>Over 70 children, infants, and workers survived without injury by taking shelter in small interior rooms and bathrooms after getting the warning, while portions of the roof collapsed over large open classrooms and the former sanctuary.</q></p>
+      <p class="fine">Quotes from <a href="https://www.noaa.gov/jetstream/velocity">JetStream</a> and <a href="https://www.weather.gov/bmx/tornadodb_2023">the National Weather Service in Birmingham</a>, word for word.</p>
+      <fieldset class="check" data-ok="1">
+        <legend>Your town is in a tornado warning, but the radar doesn't look bad to you. What do you do?</legend>
+        <button type="button" data-why="Not this one. &quot;There is imminent danger to life and property.&quot;">Keep watching the radar</button>
+        <button type="button" data-why="Right. A warning means &quot;a tornado has been sighted or indicated by weather radar.&quot;">Go to my safe place now</button>
+        <button type="button" data-why="Not this one. The warning is enough. &quot;Acting early helps to save lives!&quot;">Wait for the next picture</button>
+        <p class="why" aria-live="polite"></p>
+      </fieldset>
+      <p class="more"><a class="keep" href="radar.html">Try it on the live radar</a></p>
+    </section>
     <footer>
       <p id="by" hidden></p>
       <p><a href="about.html">About this site</a></p>
@@ -162,6 +287,6 @@
   </div>
 </main>
 <script src="core.js?v=7cde76da"></script>
-<script src="basics.js?v=08721c3d"></script>
+<script src="basics.js?v=e7f2fca9"></script>
 </body>
 </html>
