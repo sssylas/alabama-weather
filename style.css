@@ -567,10 +567,16 @@ footer { color: var(--soft); font-size: 16px; line-height: 1.4; display: grid; g
 #p-when.old { color: var(--amber); }
 #p-from { color: var(--soft); }
 
-#p-warn { list-style: none; font-size: 16px; font-weight: 600; }
+#plate { width: max-content; max-width: min(390px, calc(100% - 84px)); }
+#p-here { font-weight: 700; border-top: 1px solid var(--edge); margin-top: 7px; padding-top: 6px; }
+#p-here.warned { background: var(--warn); color: #fff; border: 0; border-radius: 3px; padding: 5px 9px 6px; }
+#p-here.old { color: var(--amber); }
+#p-warn { list-style: none; font-size: 16px; line-height: 1.3; }
 #p-warn:not(:empty) { margin-top: 5px; }
-#p-warn li { display: flex; align-items: center; gap: 8px; }
-#p-warn i { width: 18px; height: 12px; border: 3px solid; box-shadow: 0 0 0 1.5px #fff; border-radius: 1px; }
+#p-warn li { display: flex; align-items: flex-start; gap: 8px; margin-top: 3px; }
+#p-here > span { display: flex; align-items: flex-start; gap: 8px; }
+#p-here[hidden] { display: none; }
+#p-warn i, #p-here i { flex: none; margin-top: 5px; width: 18px; height: 12px; border: 3px solid; box-shadow: 0 0 0 1.5px #fff; border-radius: 1px; }
 
 #dock { padding: 12px 18px 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 34px; align-items: center; border-top: 1px solid var(--line); background: var(--paper); }
 #scale .bar { height: 16px; border-radius: 2px; }
@@ -625,6 +631,9 @@ footer { color: var(--soft); font-size: 16px; line-height: 1.4; display: grid; g
   #plate h2 { font-size: 22px; }
   #plate p { font-size: 16px; }
   #p-what { display: block; }
+  /* During a warning the red bar and a taller box need the room. */
+  #strip:not([hidden]) ~ #app #p-what { display: none; }
+  .radar #strip:not([hidden]) ~ #app > #mapwrap { min-height: 400px; }
   #p-from { display: none; }
   #loop { grid-template-columns: 100px minmax(0, 1fr) 80px; gap: 10px; }
   .maplibregl-marker.site-dot { font-size: 15px; padding: 5px 10px 6px; }

@@ -145,7 +145,7 @@ function radars() {
 }
 $('pick').onchange = e => { const s = SITES.find(s => s.id === e.target.value); if (s) useSite(s, true); else { close = false; start_(); } };
 const nearest = () => place ? SITES.reduce((a, b) => miles(b.c, place.c) < miles(a.c, place.c) ? b : a) : SITES[0];
-function useSite(s, byHand) { site = s; if (byHand && view === 'rain') close = true; pickedSite = byHand; start_(); if (byHand && !map.getBounds().contains(s.c)) map.easeTo({ center: s.c }); }
+function useSite(s, byHand) { site = s; if (byHand && view === 'rain') close = true; pickedSite = byHand; start_(); if (byHand && !map.getBounds().contains(s.c)) { moved = true; map.easeTo({ center: s.c }); } }
 function useView(v) { view = v; start_(); }
 
 /* ---------- the map ---------- */
@@ -174,20 +174,38 @@ function build() {
   UNDER = map.getLayer('highway_motorway_inner') ? 'highway_motorway_inner' : 'county-line';
   dots = SITES.map(s => { const b = el('button', { type: 'button', className: 'site-dot', title: `Use the ${s.name} radar (${s.id})`, onclick: e => { e.stopPropagation(); useSite(s, true); } }, el('span', { textContent: s.name })); b.setAttribute('aria-label', `Use the ${s.name} radar`); const m = new maplibregl.Marker({ element: b }).setLngLat(s.c).addTo(map); m.s = s; return m; });
   /* Zoomed out on a phone, the names would cover the storms, so only the picked radar keeps its name. */
-  const names = () => $('map').classList.toggle('far', innerWidth <= 800 && map.getZoom() < 6.7); map.on('zoom', names); map.on('resize', names);
+  const names = () => $('map').classList.toggle('far', innerWidth <= 800 && map.getZoom() < 6.7); map.on('zoom', names); map.on('resize', names); map.on('moveend', drawWarnings); map.on('movestart', e => { if (e.originalEvent) moved = true; });
   drawWarnings(); aim(true); names(); start_();
   /* The map credits fold into their (i) button on a phone, so they don't cover the storms. */
   if (innerWidth <= 800) setTimeout(() => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'), 5000);
 }
+/* The box says first whether the town itself is warned. Then it lists only the warnings on the part of the map that's showing, and where they are.
+   A plain list of every warning in the state sat here once, right by the town's name, and read like they were all for the town. */
 function drawWarnings() {
-  const on = RANK.filter(e => current().some(a => a.geometry && a.properties.event === e)); $('p-warn').replaceChildren(...on.map(e => { const i = el('i'); i.style.borderColor = TINTS[e]; return el('li', {}, i, e); }));
+  const fresh = Date.now() - live.alertsAt < STALE, all = fresh ? current().filter(a => a.geometry && TINTS[a.properties.event]) : [], rank = a => RANK.indexOf(a.properties.event), here = $('p-here');
+  const hits = fresh && place?.looked ? alertsFor(place) : [], kinds = re => [...new Set(hits.map(x => x.a.properties.event).filter(e => re.test(e)))], warned = kinds(/ Warning$/), watch = kinds(/(Tornado|Thunderstorm|Flood) Watch$/), town = place && shortName(place.name);
+  const box = e => { const i = el('i'); i.style.borderColor = TINTS[e]; return TINTS[e] ? i : ''; };
+  const lines = warned.length ? warned.map(e => [box(e), `${e} for ${hits.filter(x => x.a.properties.event === e).every(x => x.part) ? 'part of ' : ''}${town}`]) : [['', !live.tried ? '' : !fresh ? 'Warnings can\u2019t be checked right now' : !place?.looked ? '' : `No warnings for ${town} right now${watch.length ? `, but there\u2019s a ${list(watch)}` : ''}`]];
+  if (here.textContent !== lines.map(x => x[1]).join('')) here.replaceChildren(...lines.map(x => el('span', {}, x[0], el('span', { textContent: x[1] }))));
+  here.hidden = !here.textContent; here.className = warned.length ? 'warned' : live.tried && !fresh ? 'old' : '';
   if (!map?.getSource('warn')) return;
-  map.getSource('warn').setData({ type: 'FeatureCollection', features: current().filter(a => a.geometry && TINTS[a.properties.event]).sort((a, b) => RANK.indexOf(b.properties.event) - RANK.indexOf(a.properties.event)).map(a => ({ type: 'Feature', properties: { color: TINTS[a.properties.event] }, geometry: a.geometry })) });
+  map.getSource('warn').setData({ type: 'FeatureCollection', features: [...all].sort((a, b) => rank(b) - rank(a)).map(a => ({ type: 'Feature', properties: { color: TINTS[a.properties.event] }, geometry: a.geometry })) });
+  const seen = all.filter(a => !warned.includes(a.properties.event) && inView(a.geometry));
+  $('p-warn').replaceChildren(...RANK.map(e => [e, seen.filter(a => a.properties.event === e)]).filter(x => x[1].length).map(([e, as]) => el('li', {}, box(e), el('span', {}, el('b', { textContent: e }), ` ${whereIn(as)}`))));
+  /* The box grows with more warnings. If it now covers the pin, and nobody has moved the map, slide the map down. */
+  if (place && !moved && !map.isMoving()) { const { x, y } = map.project(place.c); if (y > 0 && y < pinLow() - 1 && x < $('plate').offsetLeft + $('plate').offsetWidth + 14) aim(true); }
 }
-function aim(fast) { if (place) { setPin(place.c); map.easeTo({ center: place.c, zoom: innerWidth <= 800 ? 7.1 : 7.9, offset: innerWidth <= 800 ? [0, 48] : [0, 0], duration: fast ? 0 : 900 }); /* on a phone, clear of the box in the corner */ } else map.fitBounds(BOUNDS, { padding: 24, duration: 0 }); }
+/* On a phone the pin sits below the box in the corner. A pin is 41 pixels tall. */
+let moved = false;
+const pinLow = () => innerWidth <= 800 ? Math.min($('map').clientHeight - 24, $('plate').offsetTop + $('plate').offsetHeight + 46) : 0;
+function aim(fast) { moved = false; if (place) { setPin(place.c); map.easeTo({ center: place.c, zoom: innerWidth <= 800 ? 7.1 : 7.9, offset: innerWidth <= 800 ? [0, Math.max(48, pinLow() - $('map').clientHeight / 2)] : [0, 0], duration: fast ? 0 : 900 }); } else map.fitBounds(BOUNDS, { padding: 24, duration: 0 }); }
 function onAlerts() { drawWarnings(); strip(); }
 function onRisk() { }
-function chooseTown(t) { place = asPlace(t); $('q').value = place.mid; remember(t.s); if (!pickedSite) site = nearest(); strip(); if (map?.getSource('county')) { aim(); start_(); } }
+function chooseTown(t) {
+  const p = place = asPlace(t); $('q').value = place.mid; $('note').textContent = ''; remember(t.s); if (!pickedSite) site = nearest(); onAlerts(); if (map?.getSource('county')) { aim(); start_(); }
+  /* A warning can cover part of a town and miss its center, so the town's outline decides. Until it loads, the box doesn't say either way. */
+  outline(p).then(ok => { p.looked = true; if (p !== place) return; if (!ok) $('note').textContent = `The outline for ${p.name} didn\u2019t load, so only its center is being checked.`; onAlerts(); });
+}
 
 $('views').append(...Object.entries(VIEWS).map(([k, V]) => { const i = el('i'), b = el('button', { type: 'button', onclick: () => useView(k) }, i, el('b', {}, el('span', { className: 'long', textContent: V.name, style: 'font:inherit;color:inherit' }), el('span', { className: 'short', textContent: V.short, style: 'font:inherit;color:inherit' })), el('span', { textContent: V.pro })); b.dataset.v = k; i.style.setProperty('--sw', strip_(V.scale[0], V.scale[1], V.scale[2])); return b; }));
 $('play').onclick = play_;

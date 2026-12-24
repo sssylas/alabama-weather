@@ -182,6 +182,7 @@ function addLayers() {
   add({ id: 'warn-fill', type: 'fill', source: 'warn', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'fill'] } });
   add({ id: 'warn-line', type: 'line', source: 'warn', filter: ['get', 'drawn'], paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'wide'] } });
   map.addLayer({ id: 'county-name', type: 'symbol', source: 'names', minzoom: 6.4, maxzoom: 11, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 6.4, 11, 9, 16] }, paint: { 'text-color': '#fff', 'text-halo-color': HALO, 'text-halo-width': 1.6 } });
+  map.on('moveend', () => { if ($('show').value === 'warn') key(); });
   drawAlerts(); drawRisk(); showPlace(true); toggle();
 }
 const EVENTS = { 'Tornado Warning': '#ff3b41', 'Extreme Wind Warning': '#d9642b', 'Severe Thunderstorm Warning': '#ffa31a', 'Flash Flood Warning': '#2fcf6a', 'Tornado Watch': '#ffe14d', 'Severe Thunderstorm Watch': '#ff9fd0', 'Flood Warning': '#3fd6d6' };
@@ -200,10 +201,12 @@ function drawAlerts() {
   /* The most urgent is drawn last, so nothing covers it. */
   const kinds = Object.keys(EVENTS).map(e => EVENTS[e]), low = f => -kinds.indexOf(f.properties.color);
   fs.sort((x, y) => x.properties.pick - y.properties.pick || x.properties.drawn - y.properties.drawn || low(x) - low(y));
-  shown = Object.keys(EVENTS).filter(e => fs.some(f => f.properties.color === EVENTS[e]));
+  shown = Object.keys(EVENTS).map(e => [e, all.filter(a => a.properties.event === e && (e !== 'Flood Warning' || mine.includes(a)))]).filter(x => x[1].length);
   map.getSource('warn').setData({ type: 'FeatureCollection', features: fs });
   key();
 }
+/* The key only lists what's on the part of the map that's showing, and says where each one is. */
+const onMap = a => a.geometry ? inView(a.geometry) : codes(a).some(u => counties.byId[u] && inView(counties.byId[u].geometry));
 let shown = [], picked = null; /* the warning opened with "Show it on the map" */
 /* What the big map shows: warn, none, cat (the risk level) or one threat. Outlook maps follow the day picked in the answer. */
 let want = 'warn';
@@ -231,7 +234,8 @@ function key() {
   const k = $('show').value, item = (c, t, cls = '') => { const i = el('i', { className: cls }); if (c) i.style.background = c; return el('li', {}, i, t); }, say = t => el('li', { textContent: t });
   if (k === 'none') { $('key').replaceChildren(); return; }
   if (k === 'warn') {
-    $('key').replaceChildren(...(shown.length ? shown.map(e => item(EVENTS[e], e)) : [say(Date.now() - live.alertsAt < STALE ? 'None in the state right now' : 'Can\'t check right now')]));
+    const here = shown.map(([e, as]) => [e, as.filter(onMap)]).filter(x => x[1].length);
+    $('key').replaceChildren(...(here.length ? here.map(([e, as]) => item(EVENTS[e], `${e} ${whereIn(as)}`)) : [say(Date.now() - live.alertsAt >= STALE ? 'Can\'t check right now' : shown.length ? 'None on this part of the map' : 'None in the state right now')]));
     return;
   }
   const fs = outlookAreas(), name = el('li', { className: 'when', textContent: dayInfo(day).dated });

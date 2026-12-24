@@ -182,6 +182,12 @@ function alertsFor(p) {
 function el(tag, props = {}, ...kids) { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; }
 const urgent = () => !!place && alertsFor(place).some(x => RANK.includes(x.a.properties.event));
 const cName = id => counties.byId[id].properties.name;
+/* Any list of warnings says where they are: "in Houston County", "in Coffee, Dale, Geneva and 2 more counties".
+   Without that, a warning far away reads like one for the town on the page. */
+function whereIn(alerts) {
+  const n = [...new Set(alerts.flatMap(codes))].map(u => counties?.byId[u]?.properties.name).filter(Boolean).sort();
+  return !n.length ? 'outside Alabama' : `in ${n.length > 4 ? `${n.slice(0, 3).join(', ')} and ${n.length - 3} more counties` : `${list(n)} ${n.length > 1 ? 'counties' : 'County'}`}`;
+}
 const countyAt = p => counties.features.find(f => inPolys(p, f.geometry.coordinates));
 const asPlace = t => ({ town: true, name: t.n, mid: t.n, s: t.s, c: t.c, co: t.co, z: t.z || t.co.flatMap(id => counties.byId[id].properties.z) });
 const countyWord = (names, end = '') => `${list(names)} ${names.length > 1 ? 'counties' : 'County'}${end}`;
@@ -334,5 +340,10 @@ function frame(points, maxZoom, snug) {
   const box = map.getContainer(), lay = $('layers'), over = lay && getComputedStyle(lay).position === 'absolute', beside = over && box.clientWidth >= 760, under = over && !beside ? Math.min(lay.offsetHeight + 40, box.clientHeight - 200) : 0;
   const low = $('banner') && !$('banner').hidden ? $('banner').offsetHeight : 0;
   map.fitBounds(b, { padding: snug ? { top: 16, left: 16, right: 16, bottom: low + 14 } : { top: Math.max(box.clientHeight < 460 ? 44 : 60, under), left: beside ? lay.offsetWidth + 40 : 50, right: 50, bottom: low ? low + 26 : box.clientHeight < 330 ? 30 : 60 }, maxZoom, duration: still.matches ? 0 : 1200 });
+}
+/* Is any of this shape on the part of the map that's showing? */
+function inView(geom) {
+  const b = map.getBounds(), w = b.getWest(), s = b.getSouth(), e = b.getEast(), n = b.getNorth();
+  return cover({ shape: [[[[w, s], [e, s], [e, n], [w, n], [w, s]]]] }, geom) > 0;
 }
 function setPin(c, color = '#e0202b') { pin?.remove(); pin = c ? new maplibregl.Marker({ color }).setLngLat(c).addTo(map) : null; }
