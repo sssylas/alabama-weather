@@ -159,6 +159,8 @@ function fold(key, title, open, ...kids) {
   d.ontoggle = () => opened.set(key, d.open);
   return d;
 }
+/* The Weather Service breaks its lines for old screens, which looks ragged on a phone. Every word stays the same: only the breaks inside a sentence go. */
+const unwrap = s => s.replace(/([^\n])\n(?![\s*-]|[A-Z ]+\.\.\.)/g, '$1 ');
 function inside(p, a, how = '') {
   const { rows, told } = facts(p, a), n = watchNo(a), k = keyOf(a), out = [], w = n && live.watch[n], dl = el('dl');
   const row = (t, ...v) => dl.append(el('dt', { textContent: t }), el('dd', {}, ...v));
@@ -173,7 +175,7 @@ function inside(p, a, how = '') {
   const places = rows.find(r => r[0] === 'Places named in it')?.[1];
   if (places) out.push(fold(`${k} places`, 'Places named in it', false, el('p', { textContent: `${places}.` })));
   const { senderName, sent, description, instruction, headline } = a.properties;
-  out.push(fold(`${k} text`, 'Full official text', false, el('p', { className: 'raw', textContent: [description, instruction].filter(Boolean).join('\n\n') || headline || '' })));
+  out.push(fold(`${k} text`, 'Full official text', false, el('p', { className: 'raw', textContent: unwrap([description, instruction].filter(Boolean).join('\n\n') || headline || '') })));
   const at = new Date(sent), foot = el('p', { className: 'fine', textContent: `From ${(senderName || 'the National Weather Service').replace(/^NWS (.+) [A-Z]{2}$/, 'the Weather Service in $1')}, ${clock(at)}${dayKey(at) === dayKey(new Date()) ? '' : ` ${fmt(at, { weekday: 'long' })}`}.` });
   if (EVENTS[a.properties.event] && map) out.push(el('button', { type: 'button', textContent: 'Show it on the map', onclick: () => showWarning(a) }));
   out.push(foot);

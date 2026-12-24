@@ -56,33 +56,36 @@ function addLayers() {
   map.addSource('rivers', { type: 'geojson', data: points(RIVERS) });
   map.addSource('offices', { type: 'geojson', data: points([['Huntsville office', -86.75, 34.62], ['Birmingham office', -86.75, 33.1], ['Mobile office', -87.55, 31.45], ['Tallahassee office', -85.6, 31.35]]) });
   const none = ['in', ['get', 'id'], ['literal', []]];
+  map.setPaintProperty('background', 'background-color', '#26385a'); map.setPaintProperty('water', 'fill-color', '#142139');
   const under = l => map.addLayer(l, label);
-  under({ id: 'parts', type: 'fill', source: 'county', paint: { 'fill-color': ['match', ['get', 'o'], ...Object.entries(OFFICES).flatMap(([k, v]) => [k, v[1]]), '#ccc'], 'fill-opacity': .55 } });
-  under({ id: 'near', type: 'fill', source: 'county', filter: none, paint: { 'fill-color': '#003f87', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, .1, 12, 0] } });
-  under({ id: 'home', type: 'fill', source: 'county', filter: none, paint: { 'fill-color': '#003f87', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, .34, 12, .04] } });
-  under({ id: 'tried', type: 'fill', source: 'county', filter: none, paint: { 'fill-color': '#e3a81f', 'fill-opacity': .4 } });
-  under({ id: 'asked', type: 'fill', source: 'county', filter: none, paint: { 'fill-color': '#1f8a4c', 'fill-opacity': .4 } });
-  under({ id: 'river', type: 'line', source: tiles, 'source-layer': 'waterway', filter: ['==', ['get', 'class'], 'river'], paint: { 'line-color': '#2f7fc1', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.6, 11, 5] } });
-  under({ id: 'road', type: 'line', source: tiles, 'source-layer': 'transportation', filter: ['==', ['get', 'class'], 'motorway'], paint: { 'line-color': '#c2491d', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 2.2, 11, 5] } });
-  under({ id: 'county-line', type: 'line', source: 'county', paint: { 'line-color': '#4a5059', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, .8, 12, 2] } });
-  under({ id: 'town-line', type: 'line', source: 'town', paint: { 'line-color': '#003f87', 'line-width': 2.5, 'line-dasharray': [2, 1.5] } });
-  under({ id: 'tv-fill', type: 'fill', source: 'tv', paint: { 'fill-color': '#7a3db8', 'fill-opacity': .24 } });
-  under({ id: 'tv-line', type: 'line', source: 'tv', paint: { 'line-color': '#7a3db8', 'line-width': 3.5 } });
-  const text = (id, source, size, color, extra = {}) => map.addLayer({ id, type: 'symbol', source, ...extra.layer, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': size, ...extra.layout }, paint: { 'text-color': color, 'text-halo-color': '#fff', 'text-halo-width': 1.8 } });
-  map.addLayer({ id: 'city', type: 'circle', source: 'cities', paint: { 'circle-radius': 4.5, 'circle-color': '#15181e', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
-  text('county-name', 'names', ['interpolate', ['linear'], ['zoom'], 6.4, 11, 9, 16], '#2b3038', { layer: { minzoom: 6.4, maxzoom: 11 } });
-  text('here', 'here', 15, '#002f66');
-  text('tried-name', 'triedpoint', 14, '#5a3d05', { layout: { 'text-allow-overlap': true } });
-  text('city-label', 'cities', 14, '#15181e', { layout: { 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': .6, 'text-justify': 'auto' } });
-  text('river-label', 'rivers', 14, '#1c5f98');
-  text('parts-label', 'offices', 16, '#15181e', { layout: { 'text-allow-overlap': true } });
-  text('tv-label', 'tvpoint', 15, '#5a2391', { layout: { 'text-allow-overlap': true } });
-  map.addLayer({ id: 'road-label', type: 'symbol', source: tiles, 'source-layer': 'transportation_name', filter: ['all', ['==', ['get', 'class'], 'motorway'], ['has', 'ref'], ['<=', ['length', ['get', 'ref']], 3]], layout: { 'symbol-placement': 'line', 'symbol-spacing': 260, 'text-field': ['concat', 'I-', ['get', 'ref']], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-rotation-alignment': 'viewport' }, paint: { 'text-color': '#8f3010', 'text-halo-color': '#fff', 'text-halo-width': 2.2 } });
-  map.addLayer({ id: 'mark', type: 'circle', source: 'marks', paint: { 'circle-radius': 12, 'circle-color': '#ffcf33', 'circle-stroke-color': '#15181e', 'circle-stroke-width': 2 } });
+  under({ id: 'land', type: 'fill', source: 'county', paint: { 'fill-color': '#38507a' } });
+  under({ id: 'parts', type: 'fill', source: 'county', paint: { 'fill-color': ['match', ['get', 'o'], ...Object.entries(OFFICES).flatMap(([k, v]) => [k, v[1]]), '#ccc'], 'fill-opacity': .75 } });
+  under({ id: 'near', type: 'fill', source: 'county', filter: none, paint: { 'fill-color': '#fff', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, .1, 12, 0] } });
+  under({ id: 'home', type: 'fill', source: 'county', filter: none, paint: { 'fill-color': '#fff', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, .45, 12, .06] } });
+  under({ id: 'tried', type: 'fill', source: 'county', filter: none, paint: { 'fill-color': '#ffc24d', 'fill-opacity': .45 } });
+  under({ id: 'asked', type: 'fill', source: 'county', filter: none, paint: { 'fill-color': '#37c978', 'fill-opacity': .5 } });
+  /* Many county lines follow a river, so rivers and roads go on top of them. */
+  under({ id: 'county-line', type: 'line', source: 'county', paint: { 'line-color': '#c3cfe2', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, .8, 12, 2] } });
+  under({ id: 'river', type: 'line', source: tiles, 'source-layer': 'waterway', filter: ['==', ['get', 'class'], 'river'], paint: { 'line-color': '#5cb8ff', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 2.4, 11, 5] } });
+  under({ id: 'road', type: 'line', source: tiles, 'source-layer': 'transportation', filter: ['==', ['get', 'class'], 'motorway'], paint: { 'line-color': '#ff9a5c', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 2.2, 11, 5] } });
+  under({ id: 'town-line', type: 'line', source: 'town', paint: { 'line-color': '#ffc24d', 'line-width': 2.5 } });
+  under({ id: 'tv-fill', type: 'fill', source: 'tv', paint: { 'fill-color': '#c79bff', 'fill-opacity': .3 } });
+  under({ id: 'tv-line', type: 'line', source: 'tv', paint: { 'line-color': '#c79bff', 'line-width': 3.5 } });
+  const text = (id, source, size, color, extra = {}) => map.addLayer({ id, type: 'symbol', source, ...extra.layer, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': size, ...extra.layout }, paint: { 'text-color': color, 'text-halo-color': HALO, 'text-halo-width': 1.8 } });
+  map.addLayer({ id: 'city', type: 'circle', source: 'cities', paint: { 'circle-radius': 4.5, 'circle-color': '#fff', 'circle-stroke-color': HALO, 'circle-stroke-width': 1.5 } });
+  text('county-name', 'names', ['interpolate', ['linear'], ['zoom'], 6.4, 11, 9, 16], '#dfe7f3', { layer: { minzoom: 6.4, maxzoom: 11 } });
+  text('here', 'here', 15, '#fff');
+  text('tried-name', 'triedpoint', 14, '#ffe3ad', { layout: { 'text-allow-overlap': true } });
+  text('city-label', 'cities', 14, '#fff', { layout: { 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': .6, 'text-justify': 'auto' } });
+  text('river-label', 'rivers', 14, '#bfe2ff');
+  text('parts-label', 'offices', 16, '#fff', { layout: { 'text-allow-overlap': true } });
+  text('tv-label', 'tvpoint', 15, '#ecdcff', { layout: { 'text-allow-overlap': true } });
+  map.addLayer({ id: 'road-label', type: 'symbol', source: tiles, 'source-layer': 'transportation_name', filter: ['all', ['==', ['get', 'class'], 'motorway'], ['has', 'ref'], ['<=', ['length', ['get', 'ref']], 3]], layout: { 'symbol-placement': 'line', 'symbol-spacing': 260, 'text-field': ['concat', 'I-', ['get', 'ref']], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-rotation-alignment': 'viewport' }, paint: { 'text-color': '#ffd0b3', 'text-halo-color': HALO, 'text-halo-width': 2.2 } });
+  map.addLayer({ id: 'mark', type: 'circle', source: 'marks', paint: { 'circle-radius': 12, 'circle-color': '#ffc24d', 'circle-stroke-color': '#15181e', 'circle-stroke-width': 2 } });
   text('mark-num', 'marks', 14, '#15181e', { layout: { 'text-field': ['to-string', ['get', 'num']], 'text-allow-overlap': true, 'text-ignore-placement': true } });
   map.setPaintProperty('mark-num', 'text-halo-width', 0);
-  text('mark-label', 'marks', 14, '#15181e', { layout: { 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1.2, 'text-justify': 'auto', 'text-max-width': 9 } });
-  map.addLayer({ id: 'line', type: 'line', source: 'line', paint: { 'line-color': '#b3141c', 'line-width': 3, 'line-dasharray': [1.5, 1] } });
+  text('mark-label', 'marks', 14, '#fff', { layout: { 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1.2, 'text-justify': 'auto', 'text-max-width': 9 } });
+  map.addLayer({ id: 'line', type: 'line', source: 'line', paint: { 'line-color': '#ff6b70', 'line-width': 3, 'line-dasharray': [1.5, 1] } });
   if (place) { fill(); game ? play(game.k) : open(step); } else setView('normal');
   startWanted();
 }
@@ -97,6 +100,7 @@ function setView(v) {
   /* Only touch layers that change: resetting the rest restarts map tiles that are still loading. */
   const show = (id, on) => { if (((map.getLayoutProperty(id, 'visibility') || 'visible') === 'visible') !== on) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); };
   base.forEach(id => show(id, street));
+  show('land', !street);
   OWN.forEach(id => show(id, VIEWS[v].includes(id)));
 }
 const only = ids => ['in', ['get', 'id'], ['literal', ids]];
@@ -367,7 +371,7 @@ function tap(c) {
       setData('line', { type: 'LineString', coordinates: [c, place.c] });
       return finish(true, `You got it. Your tap was ${d < 1 ? 'less than a mile' : mi(d)} from the middle of ${place.name}.`);
     }
-    setPin(c, '#b98410');
+    setPin(c, '#e0a020');
     if (close && !place.co.includes(id)) return miss(`That's ${name} County. Tap inside the shaded county.`, place.tips?.line);
     miss(`${close ? 'Not quite.' : `That's ${name} County.`} ${place.name} is about ${mi(d)} ${heading(c, place.c)} of your tap.`, close ? place.tips?.line : (place.tips?.tv || []).slice(0, 2).join(' '));
   }

@@ -3,9 +3,14 @@
 /* If anything goes wrong while checking, say so. An old "no warnings" must never stay on screen. */
 function render() {
   if (!place) return;
-  try { renderStatus(); } catch (e) { console.error('Check failed', e); $('alerts').replaceChildren(); $('facts').replaceChildren(); $('tag').textContent = ''; cantCheck(); }
-  try { renderToday(); renderStorms(); $('storms').hidden = false; $('storms-off').hidden = true; }
-  catch (e) { console.error('Storms failed', e); $('today').replaceChildren(); $('storms').hidden = true; $('storms-off').hidden = false; }
+  try { renderStatus(); } catch (e) { console.error('Check failed', e); $('alerts').replaceChildren(); $('facts').replaceChildren(); $('tag').textContent = $('also').textContent = ''; cantCheck(); }
+  try { renderToday(); renderStorms(); $('m').hidden = $('chart').hidden = false; $('storms-off').hidden = true; }
+  catch (e) { console.error('Storms failed', e); drawn = ''; $('today').replaceChildren(); $('m').hidden = $('chart').hidden = $('later').hidden = true; $('storms-off').hidden = false; }
+  /* During a warning the live map comes right after it, before any other alerts and the outlook. */
+  const warned = $('status').className === 'warning', spot = $(warned ? 'live' : 'facts');
+  $('answer').classList.toggle('warned', warned);
+  if (spot.nextElementSibling !== $('alerts')) spot.after($('alerts'));
+  $('answer').classList.toggle('unsure', $('status').className === 'unknown');
 }
 function cantCheck() {
   $('status').className = 'unknown';
@@ -19,15 +24,20 @@ function swap(id, kids) {
   if (next.innerHTML !== $(id).innerHTML) $(id).replaceChildren(...next.childNodes);
 }
 const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+/* Names every other warning and watch in the red box, since on a phone the list of them is below the map. */
+function alsoHere([first, ...rest]) {
+  const names = [...new Set(rest.filter(e => / (Warning|Watch)$/.test(e)))].map(e => { const n = rest.filter(x => x === e).length; return e === first ? (n > 1 ? `${n} more ${e}s` : `another ${e}`) : n > 1 ? `${n} ${e}${/ch$/.test(e) ? 'es' : 's'}` : e; });
+  return names.length ? `Also in effect here: ${list(names)}.` : '';
+}
 function renderStatus() {
   $('practice').hidden = !place.town || urgent();
   const status = $('status'), fresh = live.alertsAt && Date.now() - live.alertsAt < STALE;
   if (!live.tried) {
-    status.className = ''; put('headline', `Checking ${place.mid}…`); put('advice', ''); put('updated', ''); put('tag', '');
+    status.className = ''; put('headline', `Checking ${place.mid}…`); put('advice', ''); put('also', ''); put('updated', ''); put('tag', '');
     $('facts').replaceChildren(); $('alerts').replaceChildren();
     return;
   }
-  if (!fresh) { $('facts').replaceChildren(); $('alerts').replaceChildren(); put('tag', ''); cantCheck(); return; }
+  if (!fresh) { put('also', ''); $('facts').replaceChildren(); $('alerts').replaceChildren(); put('tag', ''); cantCheck(); return; }
   const found = alertsFor(place), top = found[0], warn = top && / Warning$/.test(top.a.properties.event), near = closeBy(place, found);
   for (const { a } of found) if (watchNo(a)) loadWatch(watchNo(a));
   if (warn) {
@@ -36,46 +46,44 @@ function renderStatus() {
     put('tag', strong(top.a));
     put('headline', `${e} for ${top.part ? `part of ${top.part}` : place.mid}`);
     put('advice', `${facts(place, top.a).told || 'Check the details from the National Weather Service.'} In effect until ${until(endOf(top.a))}.`);
+    put('also', alsoHere(found.map(x => x.a.properties.event)));
   } else {
     status.className = '';
-    put('tag', '');
-    put('headline', 'No warnings right now');
+    put('tag', ''); put('also', '');
+    put('headline', `No warnings for ${place.town ? shortName(place.name) : 'your spot'} right now`);
     const watch = found.some(x => / Watch$/.test(x.a.properties.event)), but = [near.length && `${near.length > 1 ? 'warnings' : 'a warning'} close by`, watch && 'a watch for here'].filter(Boolean);
     put('advice', but.length ? `But there ${near.length > 1 ? 'are' : 'is'} ${list(but)}.` : '');
   }
   put('updated', `Checked at ${clock(live.alertsAt)}. Rechecks every minute.`);
-  swap('facts', warn ? [el('h3', { textContent: 'About this warning' }), ...inside(place, top.a, 'top')] : []);
+  swap('facts', warn ? [fold(`${keyOf(top.a)} top`, 'More about this warning', false, ...inside(place, top.a, 'top'))] : []);
   /* The rest fold up: your other warnings, then warnings close by, then watches and advisories. */
   const kind = e => / Warning$/.test(e) ? 'warning' : / Watch$/.test(e) ? 'watch' : '';
-  const card = (cls, a, title, line, open) => el('li', { className: cls }, fold(keyOf(a), [title, line ? el('span', { textContent: line }) : ''], open, ...inside(place, a, cls === 'near' ? 'near' : '')));
-  const rest = found.slice(warn ? 1 : 0).map(({ a, part }, i) => {
+  /* The square is the warning's color on the live map, so it's clear which shape is which. */
+  const swatch = e => { if (!EVENTS[e]) return ''; const i = el('i'); i.style.background = EVENTS[e]; return i; };
+  const bar = (cls, a, title, when, line, ...more) => el('li', { className: cls }, fold(keyOf(a), [el('span', {}, el('b', {}, swatch(a.properties.event), title), when), line ? el('span', { className: 'fine', textContent: line }) : ''], false, ...more, ...inside(place, a, cls === 'near' ? 'near' : '')));
+  const rest = found.slice(warn ? 1 : 0).map(({ a, part }) => {
     const e = a.properties.event, tag = strong(a);
-    return { cls: kind(e), li: card(kind(e), a, el('span', { className: 'name' }, el('b', { textContent: tag ? `${e}: ${tag}` : e }), ` until ${until(endOf(a))}${part ? `, for part of ${part}` : ''}`), gistOf(place, a), !warn && !i && !!watchNo(a)) };
+    return { cls: kind(e), li: bar(kind(e), a, tag ? `${e}: ${tag}` : e, `Until ${until(endOf(a))}${part ? `, for part of ${part}` : ''}`, gistOf(place, a)) };
   });
   const by = near.slice(0, 3).map(({ a, d, way, co }) => {
-    const e = a.properties.event, tag = strong(a), spot = stormSpot(place, a);
-    return card('near', a, el('span', { className: 'name' }, el('b', { textContent: tag ? `${e}: ${tag}` : e }), d < 3 ? ` right next to ${place.mid}, to the ${way}` : ` about ${mi(d)} ${way}`), `${co.length ? `It's in ${list(co.map(cName))} County too, but ${place.mid}` : place.name} is outside the warned area right now. ${[covers(a), spot].filter(Boolean).join(' ')}`.trim(), false);
+    const e = a.properties.event, tag = strong(a), more = [covers(a), stormSpot(place, a)].filter(Boolean).join(' ');
+    return bar('near', a, `${e} close by${tag ? `: ${tag}` : ''}`, d < 3 ? `Right next to ${place.mid}, to the ${way}` : `About ${mi(d)} ${way}`, `${co.length ? `It's in ${list(co.map(cName))} County too, but ${place.mid}` : place.name} is outside the warned area right now.`, more ? el('p', { textContent: more }) : '');
   });
-  if (near.length > 3) by.push(el('li', { className: 'near', textContent: `${near.length - 3} more ${near.length > 4 ? 'warnings' : 'warning'} close by. See the map.` }));
+  if (near.length > 3) by.push(el('li', { className: 'near', textContent: `${near.length - 3} more ${near.length > 4 ? 'warnings' : 'warning'} close by. See the live map.` }));
   swap('alerts', [...rest.filter(x => x.cls === 'warning').map(x => x.li), ...by, ...rest.filter(x => x.cls !== 'warning').map(x => x.li)]);
 }
 /* The storm risk in one line under the headline, so "No warnings right now" is never the only thing on a phone's first screen.
-   A later day gets a line too when its risk is higher than today's. Left out during an urgent warning, when only the warning matters. */
+   A later day gets a line too when its risk is higher than today's. During a warning it stays out of the red box: a low number there
+   reads like good news, and it says nothing about flooding. The chart still has it. */
 function renderToday() {
-  const days = [0, 1, 2].map(dayInfo), n = i => days[i].r?.n || 0, busy = Date.now() - live.alertsAt < STALE && urgent();
+  if ($('status').className === 'warning') return swap('today', []);
+  const days = [0, 1, 2].map(dayInfo), n = i => days[i].r?.n || 0, later = n(2) > n(1) ? 2 : 1;
   const line = i => {
-    const d = days[i], risk = !d.t ? 'Storm outlook can\'t be checked right now' : !d.r ? 'No storm area in the outlook' : d.r.n ? `${d.r.name} risk, level ${d.r.n} of 5` : 'General thunderstorm area, not a severe risk area';
-    const b = el('button', { type: 'button', onclick: () => showDay(i) }, n(i) ? el('i', { textContent: n(i) }) : '', el('span', { textContent: `${d.name}: ${risk}` }));
-    if (n(i)) { b.firstChild.style.background = COLORS[n(i)]; b.firstChild.setAttribute('aria-hidden', 'true'); }
-    return b;
+    const d = days[i], risk = !d.t ? (live.riskTried ? 'Storm outlook can\'t be checked right now' : 'Checking the storm outlook…') : !d.r ? 'No storm area in the outlook' : d.r.n ? `${d.r.name} risk, level\u00a0${d.r.n}\u00a0of\u00a05` : 'General thunderstorm area, not a severe risk area';
+    const i5 = el('i', { textContent: n(i) || '\u2013', className: n(i) ? 'on' : '' }); i5.setAttribute('aria-hidden', 'true'); if (n(i)) i5.style.background = COLORS[n(i)];
+    return el('p', {}, i5, el('span', {}, el('b', { textContent: `${d.name}: ` }), risk));
   };
-  const later = n(2) > n(1) ? 2 : 1;
-  swap('today', busy || !(days[0].t || live.riskTried) ? [] : [line(0), ...(n(later) > n(0) ? [line(later)] : [])]);
-}
-function showDay(i) {
-  pickDay(i);
-  $('days').children[i].focus({ preventScroll: true });
-  $('storms').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });
+  swap('today', [line(0), ...(n(later) > n(0) ? [line(later)] : [])]);
 }
 function riskFor(p, features) {
   let best = null;
@@ -97,14 +105,16 @@ function describe(p) {
   const w = counties.byId[p.co[0]].properties.w;
   $('west').replaceChildren(el('q', { textContent: PATHS.said }), ' (', el('a', { href: PATHS.url, textContent: 'Storm Prediction Center' }), `) On a TV map, ${w.length ? `${list(w)} ${w.length > 1 ? 'counties are' : 'County is'}` : 'Mississippi is'} to your west or southwest.`);
 }
-/* Shrinks a long name until its longest word fits on the sign, so it never splits into "Montgomer" and "y?". */
+/* The city goes right in the headline, so its letters shrink until the whole name fits in the box. */
 function fitName() {
-  const h = $('h-town');
-  h.style.fontSize = ''; h.style.overflowWrap = 'normal';
-  if (h.scrollWidth > h.clientWidth) h.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(h).fontSize) * h.clientWidth / h.scrollWidth)}px`;
-  h.style.overflowWrap = '';
+  const q = $('q'); q.style.fontSize = '';
+  const css = getComputedStyle(q), size = parseFloat(css.fontSize), room = q.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+  pen.font = `${css.fontWeight} ${size}px ${css.fontFamily}`;
+  const long = pen.measureText(q.value || q.placeholder).width * 1.04;
+  if (long > room && room > 0) q.style.fontSize = `${Math.max(17, Math.floor(size * room / long))}px`;
 }
 addEventListener('resize', fitName);
+$('q').addEventListener('input', fitName);
 document.fonts?.ready.then(fitName);
 let pick = 0;
 async function choose(p, move = true) {
@@ -117,17 +127,14 @@ async function choose(p, move = true) {
   /* The county is on the next line, so the two Mount Olives don't need it in their name here. */
   const plain = p.town ? shortName(p.name) : 'this spot';
   $('h-town').textContent = `${plain}?`;
-  $('h-town').className = plain.length > 10 ? 'long' : '';
-  fitName();
   $('h-county').textContent = countyWord(p.co.map(cName));
-  stateArt($('spot'), 92, 138, p.co, p.c);
-  $('q').value = p.town ? p.name : '';
-  $('intro').hidden = true; $('answer').hidden = false;
+  $('q').value = p.town ? p.name : ''; $('q').placeholder = p.town ? 'your city' : 'this spot'; fitName();
+  $('intro').hidden = true; $('answer').classList.remove('none');
   $('copy').hidden = !p.town;
   remember(p.town ? p.s : null);
   history.replaceState(null, '', p.town ? `?town=${p.s}` : location.pathname);
   document.title = p.town ? `What about ${p.name}? Alabama weather by town` : 'What about my town? Alabama weather by town';
-  day = 0; picked = null; describe(p); render(); drawAlerts(); drawRisk(); showPlace(move);
+  day = 0; picked = null; describe(p); render(); map?.resize(); drawAlerts(); drawRisk(); showPlace(move);
 }
 function chooseTown(t) { $('note').textContent = ''; return choose(asPlace(t)); }
 function chooseSpot(c, move) {
@@ -166,15 +173,15 @@ function addLayers() {
   add({ id: 'risk-fill', type: 'fill', source: 'risk', filter: ['!', ['>', ['get', 'big'], 0]], layout: { visibility: 'none', 'fill-sort-key': ['get', 'n'] }, paint: { 'fill-color': ['get', 'color'], 'fill-opacity': .5 } });
   add({ id: 'risk-big', type: 'fill', source: 'risk', filter: ['>', ['get', 'big'], 0], layout: { visibility: 'none' }, paint: { 'fill-pattern': 'stripes' } });
   add({ id: 'risk-line', type: 'line', source: 'risk', filter: ['!', ['>', ['get', 'big'], 0]], layout: { visibility: 'none' }, paint: { 'line-color': ['get', 'line'], 'line-width': 2 } });
-  add({ id: 'county-on', type: 'fill', source: 'county', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'fill-color': '#003f87', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, .22, 12, .04] } });
-  add({ id: 'county-line', type: 'line', source: 'county', paint: { 'line-color': '#4a5059', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, .7, 12, 2], 'line-opacity': .75 } });
-  add({ id: 'town-line', type: 'line', source: 'town', paint: { 'line-color': '#003f87', 'line-width': 2.5, 'line-dasharray': [2, 1.5] } });
+  add({ id: 'county-on', type: 'fill', source: 'county', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'fill-color': '#fff', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, .2, 12, .04] } });
+  add({ id: 'county-line', type: 'line', source: 'county', paint: { 'line-color': '#c3cfe2', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, .7, 12, 2], 'line-opacity': .75 } });
+  add({ id: 'town-line', type: 'line', source: 'town', paint: { 'line-color': '#ffc24d', 'line-width': 2.5 } });
   add({ id: 'warn-fill', type: 'fill', source: 'warn', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'fill'] } });
   add({ id: 'warn-line', type: 'line', source: 'warn', filter: ['get', 'drawn'], paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'wide'] } });
-  map.addLayer({ id: 'county-name', type: 'symbol', source: 'names', minzoom: 6.4, maxzoom: 11, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 6.4, 11, 9, 16] }, paint: { 'text-color': '#2b3038', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } });
+  map.addLayer({ id: 'county-name', type: 'symbol', source: 'names', minzoom: 6.4, maxzoom: 11, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 6.4, 11, 9, 16] }, paint: { 'text-color': '#fff', 'text-halo-color': HALO, 'text-halo-width': 1.6 } });
   drawAlerts(); drawRisk(); showPlace(true); toggle();
 }
-const EVENTS = { 'Tornado Warning': '#d4000f', 'Extreme Wind Warning': '#b34700', 'Severe Thunderstorm Warning': '#e08a00', 'Flash Flood Warning': '#0a8f3c', 'Tornado Watch': '#c9a400', 'Severe Thunderstorm Watch': '#d774a4', 'Flood Warning': '#2a9d9d' };
+const EVENTS = { 'Tornado Warning': '#ff3b41', 'Extreme Wind Warning': '#d9642b', 'Severe Thunderstorm Warning': '#ffa31a', 'Flash Flood Warning': '#2fcf6a', 'Tornado Watch': '#ffe14d', 'Severe Thunderstorm Watch': '#ff9fd0', 'Flood Warning': '#3fd6d6' };
 function drawAlerts() {
   if (!map?.getSource('warn')) return;
   const fs = [], all = live.alertsAt && Date.now() - live.alertsAt < STALE ? everywhere() : [], one = picked && all.some(a => keyOf(a) === picked);
@@ -187,7 +194,9 @@ function drawAlerts() {
     if (a.geometry) fs.push({ type: 'Feature', properties: { color, fill, wide, pick, drawn: true }, geometry: a.geometry });
     else for (const u of codes(a)) if (counties.byId[u]) fs.push({ type: 'Feature', properties: { color, fill, wide, pick, drawn: false }, geometry: counties.byId[u].geometry });
   }
-  fs.sort((x, y) => x.properties.pick - y.properties.pick || x.properties.drawn - y.properties.drawn);
+  /* The most urgent is drawn last, so nothing covers it. */
+  const kinds = Object.keys(EVENTS).map(e => EVENTS[e]), low = f => -kinds.indexOf(f.properties.color);
+  fs.sort((x, y) => x.properties.pick - y.properties.pick || x.properties.drawn - y.properties.drawn || low(x) - low(y));
   shown = Object.keys(EVENTS).filter(e => fs.some(f => f.properties.color === EVENTS[e]));
   map.getSource('warn').setData({ type: 'FeatureCollection', features: fs });
   key();
@@ -245,7 +254,7 @@ function showWarning(a) {
   if (map && spots.length) frame([...spots, place.c], 11);
   toMap();
 }
-const toMap = () => { if (matchMedia('(max-width: 800px)').matches) $('mapwrap').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'center' }); };
+const toMap = () => $('mapwrap').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: phone.matches ? 'center' : 'nearest' });
 function showThreat(k) {
   want = k; toggle(); wholeState();
   toMap();
@@ -265,10 +274,10 @@ function onAlerts() { render(); drawAlerts(); }
 function onRisk() { render(); drawRisk(); }
 (async () => {
   setupSearch();
-  try { startMap(c => { if (counties) chooseSpot(c, false); }, addLayers); }
+  try { startMap(c => { if (counties) chooseSpot(c, false); }, addLayers, true); }
   catch (e) { console.warn('Map failed', e); $('map').textContent = 'The map can\'t load on this device. Town search still works.'; }
   if (!await loadPlaces()) { $('note').textContent = 'The town list didn\'t load. Check your connection and reload the page.'; return; }
-  addLayers(); stateArt($('spot'), 92, 138);
+  addLayers();
   const { asked, town } = startTown();
   if (town) chooseTown(town); else if (asked) $('note').textContent = 'That link doesn\'t match an Alabama town. Type your town instead.';
   keepAlertsFresh();

@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1a2c">
 <meta name="robots" content="noindex">
 <title>Weather basics for Alabama</title>
 <meta name="description" content="Short lessons on watches, warnings, storm risk levels, where to shelter and flood safety.">
 <link rel="icon" href="data/icon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=95c0185c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css?v=c81cd9a8">
 </head>
 <body>
 <header class="site">
@@ -23,7 +24,7 @@
 <div id="strip" role="alert" hidden><b id="strip-text"></b> <a class="keep" href="index.html">See what to do</a></div>
 <main id="lessons">
   <aside>
-    <div class="sign">
+    <div>
       <h1>Weather basics</h1>
       <p>Seven short lessons. Best on a quiet day, before you need them.</p>
     </div>
@@ -43,8 +44,8 @@
     <section class="lesson" id="watch">
       <h2>Watch or warning?</h2>
       <div class="pair">
-        <div class="sign is-watch"><h3>Watch</h3><p><q>Tornadoes are possible in and near the watch area.</q></p><p><q>The watch area is typically large, covering numerous counties or even states.</q></p><p><b>Be prepared.</b> <q>Be ready to act quickly if a warning is issued or you suspect a tornado is approaching.</q></p></div>
-        <div class="sign is-warning"><h3>Warning</h3><p><q>A tornado has been sighted or indicated by weather radar. There is imminent danger to life and property.</q></p><p><q>Warnings typically encompass a much smaller area (around the size of a city or small county) that may be impacted by a tornado identified by a forecaster on radar or by a trained spotter/law enforcement who is watching the storm.</q></p><p><b>Take action.</b> <q>Move to an interior room on the lowest floor of a sturdy building. Avoid windows.</q></p></div>
+        <div class="is-watch"><h3>Watch</h3><p><q>Tornadoes are possible in and near the watch area.</q></p><p><q>The watch area is typically large, covering numerous counties or even states.</q></p><p><b>Be prepared.</b> <q>Be ready to act quickly if a warning is issued or you suspect a tornado is approaching.</q></p></div>
+        <div class="is-warning"><h3>Warning</h3><p><q>A tornado has been sighted or indicated by weather radar. There is imminent danger to life and property.</q></p><p><q>Warnings typically encompass a much smaller area (around the size of a city or small county) that may be impacted by a tornado identified by a forecaster on radar or by a trained spotter/law enforcement who is watching the storm.</q></p><p><b>Take action.</b> <q>Move to an interior room on the lowest floor of a sturdy building. Avoid windows.</q></p></div>
       </div>
       <p class="fine">Quotes from <a href="https://www.weather.gov/safety/tornado-ww">the National Weather Service</a>, word for word.</p>
       <fieldset class="check" data-ok="1">
@@ -78,10 +79,10 @@
       <h2>Read the shape, not just the county</h2>
       <p>On TV you may hear "a warning for Calhoun County." The real warning is a shape drawn around the storm's path. It can cover part of a county and cross into others.</p>
       <svg class="shape" viewBox="0 0 420 210" role="img" aria-label="Four counties. A slanted warning shape crosses three of them. Town A is inside the shape. Town B is in the same county as Town A, but outside the shape.">
-        <g fill="#fff" stroke="#4a5059" stroke-width="1.5"><path d="M10 10H190V105H10Z"/><path d="M190 10H410V105H190Z"/><path d="M10 105H190V200H10Z"/><path d="M190 105H410V200H190Z"/></g>
-        <path d="M120 150 144 178 384 84 352 30Z" fill="#7a3db8" fill-opacity=".22" stroke="#7a3db8" stroke-width="3"/>
-        <g fill="#15181e" font-size="16" font-weight="600"><circle cx="300" cy="78" r="5"/><text x="311" y="84">Town A</text><circle cx="222" cy="36" r="5"/><text x="233" y="42">Town B</text></g>
-        <text x="14" y="194" fill="#50565f" font-size="13">Example, not real weather</text>
+        <g fill="#38507a" stroke="#c3cfe2" stroke-width="1.5"><path d="M10 10H190V105H10Z"/><path d="M190 10H410V105H190Z"/><path d="M10 105H190V200H10Z"/><path d="M190 105H410V200H190Z"/></g>
+        <path d="M120 150 144 178 384 84 352 30Z" fill="#c79bff" fill-opacity=".34" stroke="#c79bff" stroke-width="3"/>
+        <g fill="#fff" font-size="17" font-weight="600"><circle cx="300" cy="78" r="5"/><text x="311" y="84">Town A</text><circle cx="222" cy="36" r="5"/><text x="233" y="42">Town B</text></g>
+        <text x="14" y="194" fill="#d5deec" font-size="15">Example, not real weather</text>
       </svg>
       <fieldset class="check" data-ok="0">
         <legend>Both towns are in the same county. Which one is in the warning?</legend>
@@ -160,7 +161,7 @@
     </footer>
   </div>
 </main>
-<script src="core.js?v=6ee168f8"></script>
+<script src="core.js?v=a5fe1b9c"></script>
 <script src="basics.js?v=08721c3d"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* Practice page: a new made-up warning every round. Is your town in it? It gets harder as you get them right. */
 'use strict';
-const PURPLE = '#7a3db8';
+const PURPLE = '#c79bff';
 let round = null, level = 0, good = 0, run = 0, best = +store.get('best') || 0;
 const TIP = ['This is zoomed in on your part of the state.', 'This is the whole state, like on TV.', 'Three at once, like on a busy storm day.'];
 const a = kind => `a ${KINDS[kind].name}`;
@@ -66,20 +66,21 @@ function addLayers() {
   if (!ready || !counties || map.getSource('county')) return;
   /* Like a TV map: no streets, only counties and a few cities. */
   for (const l of map.getStyle().layers) if (l.type !== 'background' && l.id !== 'water') map.setLayoutProperty(l.id, 'visibility', 'none');
+  map.setPaintProperty('background', 'background-color', '#26385a'); map.setPaintProperty('water', 'fill-color', '#142139');
   map.addSource('county', { type: 'geojson', data: counties });
   for (const s of ['town', 'warn', 'label', 'city']) map.addSource(s, { type: 'geojson', data: empty });
   map.addSource('names', { type: 'geojson', data: dots(counties.features.map(f => [`${f.properties.name} County`, ...f.properties.c])) });
-  map.addLayer({ id: 'land', type: 'fill', source: 'county', paint: { 'fill-color': '#fff' } });
-  map.addLayer({ id: 'home', type: 'fill', source: 'county', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'fill-color': '#003f87', 'fill-opacity': .16 } });
-  map.addLayer({ id: 'county-line', type: 'line', source: 'county', paint: { 'line-color': '#4a5059', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, .8, 12, 2] } });
+  map.addLayer({ id: 'land', type: 'fill', source: 'county', paint: { 'fill-color': '#38507a' } });
+  map.addLayer({ id: 'home', type: 'fill', source: 'county', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'fill-color': '#fff', 'fill-opacity': .18 } });
+  map.addLayer({ id: 'county-line', type: 'line', source: 'county', paint: { 'line-color': '#c3cfe2', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, .8, 12, 2] } });
   map.addLayer({ id: 'warn-fill', type: 'fill', source: 'warn', paint: { 'fill-color': PURPLE, 'fill-opacity': ['get', 'fill'] } });
   map.addLayer({ id: 'warn-line', type: 'line', source: 'warn', paint: { 'line-color': PURPLE, 'line-width': ['get', 'wide'] } });
-  map.addLayer({ id: 'town-line', type: 'line', source: 'town', paint: { 'line-color': '#003f87', 'line-width': 2.5, 'line-dasharray': [2, 1.5] } });
-  const text = (id, source, size, color, more = {}, zoom = {}) => map.addLayer({ id, type: 'symbol', source, ...zoom, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': size, ...more }, paint: { 'text-color': color, 'text-halo-color': '#fff', 'text-halo-width': 1.8 } });
-  map.addLayer({ id: 'city-dot', type: 'circle', source: 'city', paint: { 'circle-radius': 4.5, 'circle-color': '#15181e', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
-  text('county-name', 'names', ['interpolate', ['linear'], ['zoom'], 6.4, 11, 9, 16], '#2b3038', { 'text-max-width': 7 }, { minzoom: 6.2 });
-  text('city', 'city', 14, '#15181e', { 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': .6, 'text-justify': 'auto' });
-  text('label', 'label', ['case', ['==', ['length', ['get', 'name']], 1], 24, 15], '#5a2391', { 'text-allow-overlap': true, 'text-anchor': ['case', ['==', ['length', ['get', 'name']], 1], 'center', 'bottom'] });
+  map.addLayer({ id: 'town-line', type: 'line', source: 'town', paint: { 'line-color': '#ffc24d', 'line-width': 2.5 } });
+  const text = (id, source, size, color, more = {}, zoom = {}) => map.addLayer({ id, type: 'symbol', source, ...zoom, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': size, ...more }, paint: { 'text-color': color, 'text-halo-color': HALO, 'text-halo-width': 1.8 } });
+  map.addLayer({ id: 'city-dot', type: 'circle', source: 'city', paint: { 'circle-radius': 4.5, 'circle-color': '#fff', 'circle-stroke-color': HALO, 'circle-stroke-width': 1.5 } });
+  text('county-name', 'names', ['interpolate', ['linear'], ['zoom'], 6.4, 11, 9, 16], '#dfe7f3', { 'text-max-width': 7 }, { minzoom: 6.2 });
+  text('city', 'city', 14, '#fff', { 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': .6, 'text-justify': 'auto' });
+  text('label', 'label', ['case', ['==', ['length', ['get', 'name']], 1], 24, 15], '#ecdcff', { 'text-allow-overlap': true, 'text-anchor': ['case', ['==', ['length', ['get', 'name']], 1], 'center', 'bottom'] });
   round ? show() : stop();
 }
 /* The town's own name, county and pin stay off the map until the question is answered. */

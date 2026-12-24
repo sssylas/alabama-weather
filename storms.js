@@ -2,12 +2,13 @@
    Every number, area and color comes from their files. This file only finds the town on them and says where it sits. */
 'use strict';
 const THREAT = (d, k) => `https://www.spc.noaa.gov/products/outlook/day${d}otlk_${k}.lyr.geojson`;
-/* What counts as severe (what) comes from the Storm Prediction Center's FAQ. */
+/* What each percentage is the chance of (what) comes from the legend on the Storm Prediction Center's own maps: "Probability of a tornado within
+   25 miles of a point", "damaging thunderstorm winds or wind gusts of 50 knots or higher" (58 mph), "one inch diameter hail or larger". */
 const KINDS = {
-  torn: { name: 'Tornado', area: 'tornado', min: 2, what: '', top: 3 },
-  wind: { name: 'Damaging wind', area: 'damaging wind', min: 5, what: 'Wind gusts of 58 mph or greater.', top: 3 },
-  hail: { name: 'Large hail', area: 'large hail', min: 5, what: 'Hail at least 1 inch in diameter.', top: 2 },
-  prob: { name: 'Any severe weather', area: 'severe weather', min: 5, what: 'Tornado, damaging wind or large hail. This far out, there\'s one map for everything.', top: 2 }
+  torn: { name: 'Tornado', area: 'tornado', min: 2, what: 'a tornado', top: 3 },
+  wind: { name: 'Damaging wind', area: 'damaging wind', min: 5, what: 'damaging thunderstorm winds, or gusts of 58 mph or higher', top: 3 },
+  hail: { name: 'Large hail', area: 'large hail', min: 5, what: 'hail 1 inch across or larger', top: 2 },
+  prob: { name: 'Any severe weather', area: 'severe weather', min: 5, what: 'severe weather: a tornado, damaging wind or large hail', top: 2 }
 };
 const DAYS = [['torn', 'wind', 'hail'], ['torn', 'wind', 'hail'], ['prob']];
 /* The Storm Prediction Center's own definitions, word for word. Don't reword them.
@@ -103,59 +104,104 @@ function sitsWhere(p, fs, t, k) {
   return `${here} ${t.pct ? 'A higher area' : 'The closest'}, ${e.n}%, ${e.d < 3 ? `is right next to it, to the ${e.way}` : `is about ${mi(e.d)} ${e.way}`}.`;
 }
 
-/* ---------- the small maps ---------- */
-/* Alabama and its neighbors, in the Storm Prediction Center's own colors. */
-const VIEW = { w: -89.75, e: -83.65, s: 29.95, n: 35.6, x: 32, y: 38 };
-const px = ([x, y]) => [(x - VIEW.w) * VIEW.x, (VIEW.n - y) * VIEW.y];
+/* The same sentence for the risk map, with the level's name instead of a percentage. */
+function sitsLevel(p, fs, r) {
+  const n = r?.n || 0, own = n && fs.find(f => LEVELS[f.properties.LABEL][0] === n), more = fs.filter(f => LEVELS[f.properties.LABEL][0] > n);
+  if (!fs.length) return 'There\'s no severe risk area anywhere in the country on this map.';
+  const here = n ? `${own && cover(p, own.geometry) === 1 ? `Part of ${p.mid}` : p.name} is in the ${r.name} area.` : `${p.name} is outside the severe risk areas on this map.`;
+  if (!more.length) return `${here} That's the highest on this map.`;
+  const e = more.map(f => ({ n: LEVELS[f.properties.LABEL], ...edgeFrom(p.c, f.geometry) })).sort((a, b) => a.d - b.d || a.n[0] - b.n[0])[0];
+  if (e.d > 250) return here;
+  return `${here} ${n ? 'A higher area' : 'The closest'}, ${e.n[1]}, ${e.d < 3 ? `is right next to it, to the ${e.way}` : `is about ${mi(e.d)} ${e.way}`}.`;
+}
+
+/* What the number or level means for this town. Levels are explained in the Storm Prediction Center's own words. */
+function means(p, k, x, r) {
+  const b = el('b', { textContent: 'What this means: ' });
+  if (k === 'cat') return r ? el('p', { className: 'means' }, b, el('q', { textContent: SAYS[r.n] })) : '';
+  const { min, what } = KINDS[k];
+  return el('p', { className: 'means' }, b, `Within 25 miles of ${x.t.part ? `that part of ${p.mid}` : p.mid}, there is ${x.n ? `a ${x.n}%` : `less than a ${min}%`} chance of ${what}.`);
+}
+
+/* ---------- the storm maps ---------- */
+/* Alabama and its neighbors, in the Storm Prediction Center's own colors, with county lines, the big cities and a label on every area.
+   VIEW is the part of the map that's drawn. The live map uses it too, to step back far enough. */
+const VIEW = { w: -90.1, e: -83.3, s: 29.95, n: 35.75, x: 84.2, y: 100 };
 const WIDE = (VIEW.e - VIEW.w) * VIEW.x, TALL = (VIEW.n - VIEW.s) * VIEW.y;
-const NEXT = { MS: [-89.2, 32.9], TN: [-86.9, 35.33], GA: [-84.25, 32.9], FL: [-84.9, 30.35] };
+const px = ([x, y]) => [(x - VIEW.w) * VIEW.x, (VIEW.n - y) * VIEW.y];
 const color = (c, other) => /^#[0-9a-f]{6}$/i.test(c) ? c : other;
-const path = polys => polys.map(p => p.map(r => `M${r.map(q => px(q).map(n => n.toFixed(1)).join(',')).join('L')}Z`).join('')).join('');
+const dot = p => px(p).map(n => Math.round(n * 2) / 2).join();
+const path = polys => polys.map(p => p.map(r => { let last = ''; return `M${r.map(dot).filter(q => q !== last && (last = q)).join('L')}Z`; }).join('')).join('');
 function sv(tag, attrs = {}, ...kids) {
   const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
   e.append(...kids);
   return e;
 }
-/* A clear spot for each percentage: the point deepest inside its own band, away from the town's label. */
-function bandLabels(areas, town) {
-  const pts = [];
-  for (let x = 17; x < WIDE - 15; x += 9) for (let y = 12; y < TALL - 8; y += 9) {
-    const c = [VIEW.w + x / VIEW.x, VIEW.n - y / VIEW.y];
-    pts.push({ x, y, n: Math.max(0, ...areas.filter(f => inPolys(c, polysOf(f.geometry))).map(pctOf)) });
+/* The land is the same on every map, so it's drawn once and each map points to it. */
+function ground() {
+  if ($('ground')) return;
+  const next = Object.entries(states).filter(([s]) => s !== 'AL').map(([, p]) => path(p)).join(''), all = counties.features.map(f => path(f.geometry.coordinates)).join('');
+  /* The state's edge is every bit of county line with a county on only one side. Neighbors don't always share the same points, so look just past both sides. */
+  const boxes = counties.features.map(f => { const ps = f.geometry.coordinates, q = ps.flat(2), xs = q.map(p => p[0]), ys = q.map(p => p[1]); return { ps, b: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }; });
+  const land = (x, y) => { const p = [VIEW.w + x / VIEW.x, VIEW.n - y / VIEW.y]; return boxes.some(({ ps, b }) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3] && inPolys(p, ps)); };
+  const sides = new Map();
+  for (const f of counties.features) for (const p of f.geometry.coordinates) for (const r of p) for (let i = 1; i < r.length; i++) {
+    const a = dot(r[i - 1]), b = dot(r[i]), k = a < b ? `${a} ${b}` : `${b} ${a}`;
+    if (a !== b) sides.set(k, (sides.get(k) || 0) + 1);
   }
-  return [...new Set(pts.map(p => p.n))].filter(Boolean).map(n => {
-    const room = p => Math.min(p.x, WIDE - p.x, p.y, TALL - p.y, ...pts.filter(q => q.n !== n).map(q => Math.hypot(q.x - p.x, q.y - p.y)));
-    const free = pts.filter(p => p.n === n && !(p.x > town.x0 - 14 && p.x < town.x1 + 14 && Math.abs(p.y - town.y) < 22));
-    const best = free.map(p => ({ ...p, r: room(p) })).sort((a, b) => b.r - a.r)[0];
-    return best && best.r >= 9 ? best : null;
-  }).filter(Boolean);
+  const edge = [...sides].filter(x => x[1] === 1).map(x => x[0].split(' ')).filter(([a, b]) => {
+    const [x1, y1] = a.split(',').map(Number), [x2, y2] = b.split(',').map(Number), n = Math.hypot(x2 - x1, y2 - y1), ox = (y2 - y1) / n * 1.6, oy = (x1 - x2) / n * 1.6, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    return !(land(mx + ox, my + oy) && land(mx - ox, my - oy));
+  }).map(([a, b]) => `M${a}L${b}`).join('');
+  document.body.append(sv('svg', { id: 'ground', width: 0, height: 0, 'aria-hidden': 'true' }, sv('defs', {}, sv('path', { id: 'g-next', d: next }), sv('path', { id: 'g-al', d: all }), sv('path', { id: 'g-edge', d: edge }))));
 }
-/* The town's name goes right of its dot, or left, or above it, wherever it fits. */
 const pen = document.createElement('canvas').getContext('2d');
-function nameSpot(x, y, name) {
-  pen.font = `800 13px ${getComputedStyle(document.body).fontFamily}`;
-  const long = pen.measureText(name).width + 3;
-  if (x + 9 + long < WIDE - 2) return { x: x + 9, y, long };
-  if (x - 9 - long > 2) return { x: x - 9 - long + 3, y, long };
-  return { x: Math.min(WIDE - long - 2, Math.max(3, x - long / 2)), y: y < 24 ? y + 14 : y - 14, long };
-}
-function smallMap(p, fs, k, says) {
-  const areas = fs.filter(pctOf).sort((a, b) => pctOf(a) - pctOf(b)), stripes = fs.filter(bigOf);
-  const svg = sv('svg', { viewBox: `0 0 ${WIDE.toFixed(1)} ${TALL.toFixed(1)}`, role: 'img', 'aria-label': `${KINDS[k].name} map. ${says}` });
-  const land = Object.entries(states).filter(([s]) => s !== 'AL');
-  svg.append(sv('defs', {}, sv('pattern', { id: `st-${k}`, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, sv('path', { d: 'M0,0V6', stroke: '#15181e', 'stroke-width': 1.3, 'stroke-opacity': .55 }))));
-  for (const [, polys] of land) svg.append(sv('path', { d: path(polys), fill: '#f1f3f7' }));
-  svg.append(sv('path', { d: path(states.AL), fill: '#fff' }));
-  for (const f of areas) svg.append(sv('path', { d: path(polysOf(f.geometry)), fill: color(f.properties.fill, '#c5a392'), 'fill-opacity': .82, 'fill-rule': 'evenodd', stroke: color(f.properties.stroke, '#8b4726'), 'stroke-width': 1.2 }));
-  for (const f of stripes) svg.append(sv('path', { d: path(polysOf(f.geometry)), fill: `url(#st-${k})`, 'fill-rule': 'evenodd' }));
-  for (const [, polys] of land) svg.append(sv('path', { d: path(polys), fill: 'none', stroke: '#6b7890', 'stroke-width': .7 }));
-  svg.append(sv('path', { d: path(states.AL), fill: 'none', stroke: '#15181e', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
-  for (const [s, c] of Object.entries(NEXT)) { const [x, y] = px(c); svg.append(sv('text', { x, y, class: 'st' }, s)); }
-  const [x, y] = px(p.c), name = p.town ? p.name.replace(/ \(.*/, '') : 'You', at = nameSpot(x, y, name);
-  for (const b of bandLabels(areas, { x0: Math.min(x - 6, at.x), x1: Math.max(x + 6, at.x + at.long), y: (y + at.y) / 2 })) svg.append(sv('text', { x: b.x, y: b.y + 4, class: 'pc' }, `${b.n}%`));
-  svg.append(sv('circle', { cx: x, cy: y, r: 5.2, class: 'pin' }), sv('text', { x: at.x, y: at.y + 4.2, class: 'me' }, name));
+const PLAN = 400; /* about how wide a map is on screen, so the words on it come out at a readable size */
+/* One map: k is cat or a threat, fs its areas, r the town's risk, says the sentence under it. */
+function stormMap(p, k, fs, r, says, j) {
+  ground();
+  const u = WIDE / PLAN, cat = k === 'cat', size = f => cat ? LEVELS[f.properties.LABEL][0] : pctOf(f), fam = getComputedStyle(document.body).fontFamily, use = (id, cls, wide) => sv('use', { href: `#${id}`, class: cls, ...(wide ? { 'stroke-width': wide * u } : {}) });
+  const areas = fs.filter(size).sort((a, b) => size(a) - size(b)), stripes = cat ? [] : fs.filter(bigOf), id = `st-${k}${j}`;
+  const svg = sv('svg', { viewBox: `0 0 ${WIDE.toFixed(0)} ${TALL.toFixed(0)}`, class: 'storm', role: 'img', 'aria-label': `${cat ? 'Storm risk' : KINDS[k].name} map. ${says}` });
+  svg.append(sv('defs', {}, sv('pattern', { id, width: 7 * u, height: 7 * u, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, sv('path', { d: `M0,0V${7 * u}`, stroke: '#111', 'stroke-width': 1.7 * u, 'stroke-opacity': .5 }))), use('g-next', 'land'), use('g-al', 'al'));
+  for (const f of areas) svg.append(sv('path', { d: path(polysOf(f.geometry)), class: 'area', fill: cat ? COLORS[size(f)] : color(f.properties.fill, '#c5a392'), 'fill-rule': 'evenodd', stroke: cat ? '#3c4552' : color(f.properties.stroke, '#8b4726'), 'stroke-width': 2 * u }));
+  for (const f of stripes) svg.append(sv('path', { d: path(polysOf(f.geometry)), fill: `url(#${id})`, 'fill-rule': 'evenodd' }));
+  svg.append(use('g-al', 'co', .8), use('g-next', 'st', 1.2), use('g-edge', 'edge', 2.8), sv('path', { d: p.co.map(c => path(counties.byId[c].geometry.coordinates)).join(''), class: 'home', 'stroke-width': 2.2 * u }));
+  /* Names go on in order of need: the town, then each area, then the big cities wherever there's room left. */
+  const taken = [], hits = b => taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]), fits = b => b[0] > 2 * u && b[2] < WIDE - 2 * u && b[1] > 2 * u && b[3] < TALL - 2 * u;
+  const wide = (t, s, w = 800) => { pen.font = `${w} ${s}px ${fam}`; return pen.measureText(t).width; };
+  const [cx, cy] = px(p.c), name = p.town ? shortName(p.name) : 'You', s = 15 * u, w = wide(name, s) + 14 * u, h = 24 * u, gap = 11 * u, mid = Math.min(WIDE - w - 3 * u, Math.max(3 * u, cx - w / 2));
+  const spots = [[cx + gap, cy - h / 2], [cx - gap - w, cy - h / 2], [mid, cy - gap - h], [mid, cy + gap]].map(([a, b]) => [a, b, a + w, b + h]), me = spots.find(fits) || spots[2];
+  taken.push(me, [cx - 9 * u, cy - 9 * u, cx + 9 * u, cy + 9 * u]);
+  /* The cities' dots, so an area's label never covers one. A dot already under the town's name is left out. */
+  const cities = CITIES.filter(c => c[0] !== name).map(([c, a, b]) => { const [x, y] = px([a, b]); return { c, x, y, b: [x - 4 * u, y - 4 * u, x + 4 * u, y + 4 * u] }; }).filter(c => !hits(c.b));
+  taken.push(...cities.map(c => c.b));
+  /* A clear spot for each area's label: the point deepest inside its own band. */
+  const pts = [];
+  for (let a = VIEW.w + .2; a < VIEW.e - .1; a += .27) for (let b = VIEW.s + .15; b < VIEW.n - .1; b += .27) { const [x, y] = px([a, b]); pts.push({ x, y, n: Math.max(0, ...areas.filter(f => inPolys([a, b], polysOf(f.geometry))).map(size)) }); }
+  for (const n of [...new Set(pts.map(q => q.n))].filter(Boolean).sort((a, b) => b - a)) {
+    const t = cat ? Object.values(LEVELS)[n - 1][1] : `${n}%`, fs = 14 * u, bw = wide(t, fs) + 12 * u, bh = 22 * u;
+    const best = pts.filter(q => q.n === n).map(q => ({ ...q, b: [q.x - bw / 2, q.y - bh / 2, q.x + bw / 2, q.y + bh / 2] })).filter(q => fits(q.b) && !hits(q.b)).map(q => ({ ...q, r: Math.min(q.x, WIDE - q.x, q.y, TALL - q.y, ...pts.filter(z => z.n !== n).map(z => Math.hypot(z.x - q.x, (z.y - q.y) * 1.3))) })).sort((a, b) => b.r - a.r)[0];
+    if (!best || best.r < 14) continue;
+    taken.push(best.b);
+    svg.append(sv('rect', { x: best.b[0], y: best.b[1], width: bw, height: bh, rx: 3 * u, class: 'plate' }), sv('text', { x: best.x, y: best.y + fs * .36, class: 'pct', 'font-size': fs }, t));
+  }
+  for (const { c, x, y } of cities) {
+    const fs = 12.5 * u, cw = wide(c, fs, 600) + 4 * u, at = [[x + 5 * u, y - 8 * u, x + 5 * u + cw, y + 8 * u], [x - 5 * u - cw, y - 8 * u, x - 5 * u, y + 8 * u]].find(q => fits(q) && !hits(q));
+    if (!at) continue;
+    taken.push(at);
+    svg.append(sv('circle', { cx: x, cy: y, r: 2.8 * u, class: 'dot' }), sv('text', { x: at[0] + 2 * u, y: y + fs * .35, class: 'city', 'font-size': fs, 'stroke-width': 3 * u }, c));
+  }
+  svg.append(sv('circle', { cx, cy, r: 6.5 * u, class: 'pin', 'stroke-width': 2.5 * u }), sv('rect', { x: me[0], y: me[1], width: w, height: h, rx: 3 * u, class: 'plate mine' }), sv('text', { x: me[0] + 7 * u, y: me[1] + h / 2 + s * .35, class: 'me', 'font-size': s }, name));
   return svg;
+}
+/* The colors on a map, lowest to highest, with the town's own step boxed. */
+function steps(k, fs, n) {
+  const all = k === 'cat' ? [[0, 'None', ''], ...COLORS.slice(1).map((c, i) => [i + 1, String(i + 1), c])]
+    : [[0, `Under ${KINDS[k].min}%`, ''], ...[...new Map(fs.filter(pctOf).map(f => [pctOf(f), color(f.properties.fill, '#c5a392')]))].sort((a, b) => a[0] - b[0]).map(([p, c]) => [p, `${p}%`, c])];
+  const box = el('ol', { className: `steps ${k}`, ariaLabel: 'Colors on this map' }, ...all.map(([p, t, c]) => { const li = el('li', { textContent: t, className: `${p === n ? 'here' : ''}${c ? ' on' : ''}` }); if (c) li.style.background = c; return li; }));
+  return box;
 }
 
 /* ---------- the section ---------- */
@@ -168,41 +214,77 @@ function dayInfo(i) {
   const t = j < 0 ? null : about(live.risk[j]);
   return { j, t, to, from: new Date(to - 24 * HOUR), name: !i && dayKey(noon) !== dayKey(new Date()) ? (noon < new Date() ? 'Tonight' : dayName(noon)) : dayName(noon), r: t && place && riskFor(place, live.risk[j]) };
 }
-function pickDay(i) { day = i; renderStorms(); drawRisk(); }
-function renderStorms() {
-  const days = [0, 1, 2].map(dayInfo), wait = live.riskTried ? 'Can\'t check' : 'Checking…';
-  $('days').replaceChildren(...days.map((d, i) => {
-    const b = el('button', { type: 'button' }, el('b', { textContent: d.name }), el('i', { textContent: d.r?.n || '\u2013' }), el('span', { textContent: !d.t ? wait : !d.r ? 'No storm area' : d.r.n ? d.r.name : 'Not severe' }));
-    if (d.r?.n) b.setAttribute('aria-label', `${d.name}: ${d.r.name}, level ${d.r.n} of 5`);
-    b.style.setProperty('--lv', d.r?.n ? COLORS[d.r.n] : '#e4e6e9');
-    b.setAttribute('aria-pressed', i === day);
-    b.onclick = () => { pickDay(i); $('days').children[i].focus(); };
-    return b;
-  }));
-  const d = days[day], threats = d.t ? DAYS[d.j].map(k => ({ k, t: threatFor(place, d.j, k) })) : [], said = d.t ? summaryFor(d.j) : '';
-  $('gist').textContent = !d.t ? (live.riskTried ? 'The storm outlook for this day can\'t be checked right now.' : 'Checking the storm outlook…')
-    : !d.r ? `The outlook has no storm area over ${place.mid} for this day.` : d.r.n ? `${d.r.name} risk, level ${d.r.n} of 5.` : 'General thunderstorm area. Not in a severe risk area.';
-  /* Both quotes are the Storm Prediction Center's own words. */
-  const quotes = [d.r && [`What "${d.r.n ? d.r.name : 'general thunderstorm'}" means`, SAYS[d.r.n]], said && [`${d.name}'s forecast, for the whole country`, said]].filter(Boolean);
-  $('said').hidden = !quotes.length;
-  $('said').replaceChildren(...quotes.map(([t, q]) => el('p', {}, el('b', { textContent: t }), el('q', { textContent: q }))),
-    ...(d.t ? [el('p', { className: 'fine' }, 'Word for word from the Storm Prediction Center. ', el('a', { href: WORDS(d.j + 1), textContent: 'Read the full outlook' }))] : []));
-  $('later').hidden = !d.t || spcTime(d.t.VALID) <= new Date() || day > 0;
-  $('later').textContent = $('later').hidden ? '' : `This outlook starts at ${clock(spcTime(d.t.VALID))}. Before then, go by the watches and warnings above.`;
-  $('what').hidden = !d.t;
-  $('threats').replaceChildren(...threats.map(({ k, t }) => {
-    const K = KINDS[k], fs = t && areasOf(d.j, k), says = t ? sitsWhere(place, fs, t, k) : '';
-    const num = el('strong', { className: t?.pct ? '' : 'words', textContent: !t ? (live.threatTried ? 'Can\'t check' : 'Checking…') : t.pct ? `${t.pct}%` : `Under ${K.min}%` });
-    const text = el('div', {}, el('h4', { textContent: K.name }), num, says ? el('p', { textContent: says }) : '');
-    const note = [K.what, t?.big ? `Intensity level ${t.big} of ${K.top}.` : ''].filter(Boolean).join(' ');
-    if (note) text.append(el('p', { className: 'fine', textContent: note }));
-    if (!t || !states) return el('li', { className: 'bare' }, text);
-    const b = el('button', { type: 'button', className: 'small', title: 'Show this on the big map' }, smallMap(place, fs, k, says));
-    b.onclick = () => showThreat(k);
-    return el('li', {}, b, text);
-  }));
-  const striped = d.t && DAYS[d.j].some(k => areasOf(d.j, k)?.some(bigOf));
-  $('means').textContent = `Each percentage is the Storm Prediction Center's chance of it happening within 25 miles of ${place.mid}. Flooding isn't included.${striped ? ' Stripes mark their intensity levels, which show "increasing intensity of significant severe hazards, should severe hazards occur."' : ''}`;
-  $('from').textContent = d.t ? `Storm Prediction Center outlook for ${day || !$('later').hidden ? `${untilWord(d.from)} to ${untilWord(d.to)}` : `now until ${untilWord(d.to)}`}. Updated ${clock(spcTime(d.t.ISSUE))}${dayKey(spcTime(d.t.ISSUE)) === dayKey(new Date()) ? '' : ` ${fmt(spcTime(d.t.ISSUE), { weekday: 'long' })}`}, Central time.` : '';
+/* One kind of map for one day: its areas (fs), and the town's number on it (n). A null fs means it can't be checked. */
+function readMap(d, k) {
+  if (k === 'cat') return { fs: live.risk[d.j].filter(f => LEVELS[f.properties.LABEL]), n: d.r?.n || 0, big: 0 };
+  const t = threatFor(place, d.j, k);
+  return { fs: t && areasOf(d.j, k), n: t?.pct || 0, big: t?.big || 0, t };
 }
+const NAME = { cat: 'Storm risk', torn: 'Tornado', wind: 'Wind', hail: 'Hail', prob: 'Any severe weather' };
+const phone = matchMedia('(max-width: 800px)');
+let tab = 'cat', drawn = ''; /* the map picked on a phone, and what the section last showed */
+function pickDay(i) { day = i; renderStorms(); drawRisk(); }
+/* The town's number, for the chart and above each map. */
+function number(k, d, x) {
+  const words = t => el('strong', { className: 'words', textContent: t });
+  if (!d.t || !x.fs) return words((k === 'cat' ? live.riskTried : live.threatTried) ? 'Can\'t check' : 'Checking…');
+  if (k === 'cat') return x.n ? el('strong', { className: 'level' }, el('b', { textContent: d.r.name }), ' ', el('small', { textContent: `${x.n} of 5` })) : words(d.r ? 'Thunder\u00adstorm area' : 'No storm area');
+  return x.n ? el('strong', { textContent: `${x.n}%` }) : el('strong', { className: 'under' }, el('small', { textContent: 'Under' }), ' ', el('b', { textContent: `${KINDS[k].min}%` }));
+}
+const paint = (k, x) => { const f = x.n && k !== 'cat' && x.fs.find(f => pctOf(f) === x.n); return !x.n ? '' : k === 'cat' ? COLORS[x.n] : color(f.properties.fill, '#c5a392'); };
+/* Every day across the top, every threat down the side. Day 3 has one number for all three threats. */
+function chart(days) {
+  const head = days.map((d, i) => {
+    const b = el('button', { type: 'button', textContent: d.name, onclick: () => { pickDay(i); $('chart').querySelectorAll('thead button')[i].focus(); } });
+    b.setAttribute('aria-pressed', i === day);
+    return el('th', { scope: 'col' }, b);
+  });
+  const cell = (d, i, k) => {
+    const x = d.t ? readMap(d, k) : {}, c = x.fs ? paint(k, x) : '', td = el('td', { className: `${i === day ? 'on' : ''}${c ? ' lit' : ''}` }, k === 'prob' ? el('small', { className: 'any', textContent: NAME.prob }) : '', number(k, d, x));
+    if (c) td.style.background = c;
+    return td;
+  };
+  const rows = ['cat', 'torn', 'wind', 'hail'].map((k, r) => el('tr', {}, el('th', { scope: 'row', textContent: NAME[k] }), ...days.flatMap((d, i) => {
+    const one = d.t && r && DAYS[d.j].includes('prob');
+    if (one && r > 1) return [];
+    const td = cell(d, i, one ? 'prob' : k);
+    if (one) td.rowSpan = 3;
+    return [td];
+  })));
+  return el('table', {}, el('caption', { className: 'sr', textContent: 'Storm risk and threats by day' }), el('thead', {}, el('tr', {}, el('td'), ...head)), el('tbody', {}, ...rows));
+}
+function card(k, d) {
+  const x = readMap(d, k), says = !x.fs ? '' : k === 'cat' ? sitsLevel(place, x.fs, d.r) : sitsWhere(place, x.fs, x.t, k);
+  const note = k === 'cat' ? '' : [k === 'prob' ? 'This far out, there\'s one map for everything.' : '', x.big ? `Striped: intensity level ${x.big} of ${KINDS[k].top}.` : ''].filter(Boolean).join(' ');
+  const map = x.fs && states ? el('button', { type: 'button', className: 'big', title: 'Show this on the live map', onclick: () => showThreat(k) }, stormMap(place, k, x.fs, d.r, says, d.j)) : '';
+  return el('article', { className: 'card' }, el('header', {}, el('h3', { textContent: k === 'cat' ? NAME.cat : KINDS[k].name }), number(k, d, x)), map, x.fs ? steps(k, x.fs, x.n) : '', says ? el('p', { textContent: says }) : '', x.fs ? means(place, k, x, d.r) : '', note ? el('p', { className: 'fine', textContent: note }) : '');
+}
+function renderStorms() {
+  const days = [0, 1, 2].map(dayInfo), d = days[day], kinds = d.t ? ['cat', ...DAYS[d.j]] : [], late = !!d.t && !day && spcTime(d.t.VALID) > new Date(), said = d.t ? summaryFor(d.j) : '';
+  if (!kinds.includes(tab)) tab = kinds.includes('prob') && tab !== 'cat' ? 'prob' : 'cat';
+  /* The maps are a lot to draw, so only draw again when something on them changed, not every minute. */
+  const now = JSON.stringify([place.name, place.c, !!place.shape, day, tab, phone.matches, !!states, live.riskTried, live.threatTried, days.map(x => [x.j, x.name, x.t?.ISSUE, x.r && x.r.n, x.t && DAYS[x.j].map(k => areasOf(x.j, k) && about(live.threat[x.j][k]).ISSUE)]), said, late, dayKey(new Date())]);
+  if (now === drawn) return;
+  drawn = '';
+  $('chart').replaceChildren(chart(days));
+  $('later').hidden = !late;
+  $('later').textContent = late ? `This outlook starts at ${clock(spcTime(d.t.VALID))}. Before then, go by the watches and warnings above.` : '';
+  $('maps-day').textContent = `${d.name}'s storm maps`;
+  $('tabs').replaceChildren(...(phone.matches ? kinds.map((k, i) => {
+    const b = el('button', { type: 'button', textContent: k === 'cat' ? 'Risk' : k === 'prob' ? 'Severe' : NAME[k], onclick: () => { tab = k; renderStorms(); $('tabs').children[i].focus(); } });
+    b.setAttribute('aria-pressed', k === tab);
+    return b;
+  }) : []));
+  $('maps').replaceChildren(...(d.t ? (phone.matches ? [tab] : kinds).map(k => card(k, d)) : [el('p', { textContent: live.riskTried ? 'The storm outlook for this day can\'t be checked right now.' : 'Checking the storm outlook…' })]));
+  /* Every quote here is the Storm Prediction Center's own words. */
+  const striped = d.t && DAYS[d.j].some(k => areasOf(d.j, k)?.some(bigOf));
+  $('more').replaceChildren(...(d.t ? [
+    el('p', { className: 'fine', textContent: 'The levels and percentages are the Storm Prediction Center\'s. Flooding isn\'t included in them.' }),
+    striped ? el('p', { className: 'fine', textContent: 'Stripes mark their intensity levels, which show "increasing intensity of significant severe hazards, should severe hazards occur."' }) : '',
+    fold('said', 'Read the forecaster\'s summary', false, said ? el('p', {}, el('b', { textContent: `${d.name}'s forecast, for the whole country` }), el('q', { textContent: said })) : '', el('p', {}, el('a', { href: WORDS(d.j + 1), textContent: 'Full outlook at the Storm Prediction Center' }))),
+    el('p', { className: 'fine', textContent: `Storm Prediction Center outlook for ${day || late ? `${untilWord(d.from)} to ${untilWord(d.to)}` : `now until ${untilWord(d.to)}`}. Updated ${clock(spcTime(d.t.ISSUE))}${dayKey(spcTime(d.t.ISSUE)) === dayKey(new Date()) ? '' : ` ${fmt(spcTime(d.t.ISSUE), { weekday: 'long' })}`}, Central time.` })
+  ] : []));
+  drawn = now;
+}
+phone.addEventListener('change', () => { if (place) render(); });
 const untilWord = x => `${fmt(x, { weekday: 'long' })} ${fmt(x, { hour: 'numeric' })}`;

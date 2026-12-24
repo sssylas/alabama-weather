@@ -261,7 +261,7 @@ function offer() {
 }
 const countyNamed = s => { const m = /^(.+) (county|co)$/.exec(justTown(s)); return m && counties?.features.map(f => f.properties.name).find(n => plain(n).replace(/ /g, '') === m[1].replace(/ /g, '')); };
 function notFound() {
-  const s = plain($('q').value), c = countyNamed(s), tap = $('spot') ? ', or tap your spot on the map' : '';
+  const s = plain($('q').value), c = countyNamed(s), tap = $('gps') ? ', or tap your spot on the map' : '';
   return c ? `This site goes by town. Type a town in ${c} County${tap}.` : /^\d[\d ]*$/.test(justTown(s)) ? `ZIP codes don't work here. Type your town's name${tap}.` : `No Alabama town by that name. Check the spelling${tap}.`;
 }
 function showHits() {
@@ -299,7 +299,7 @@ function setupSearch() {
     if (!matches.length) showHits();
     if (matches.length) take(at);
     else if (offer()) $('note').querySelector('button').focus();
-    else if ($('q').value.trim()) $('note').textContent = notFound();
+    else if ($('q').value.trim()) $('note').textContent = notFound(); else $('q').focus();
   };
 }
 
@@ -307,13 +307,19 @@ function setupSearch() {
 const empty = { type: 'FeatureCollection', features: [] };
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 let map = null, ready = false, pin = null;
-function startMap(onClick, onReady) {
-  map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', bounds: BOUNDS, fitBoundsOptions: { padding: 20 }, maxBounds: [[-93, 27.5], [-80.5, 37.5]], maxZoom: 18.5, dragRotate: false, pitchWithRotate: false, cooperativeGestures: matchMedia('(max-width: 800px)').matches, attributionControl: { compact: true } });
+const HALO = '#101a2c'; /* the dark edge around white words on a map */
+/* On a page that scrolls, the map waits for two fingers or Ctrl, so it never catches someone scrolling past it. */
+function startMap(onClick, onReady, scrolls) {
+  map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/fiord', bounds: BOUNDS, fitBoundsOptions: { padding: 20 }, maxBounds: [[-93, 27.5], [-80.5, 37.5]], maxZoom: 18.5, dragRotate: false, pitchWithRotate: false, cooperativeGestures: scrolls || matchMedia('(max-width: 800px)').matches, attributionControl: { compact: true } });
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'imperial' }), 'bottom-right');
   map.on('click', e => onClick([e.lngLat.lng, e.lngLat.lat]));
-  map.on('style.load', () => { ready = true; onReady(); });
+  map.on('style.load', () => {
+    /* The dark street map's own names are too faint to read easily. */
+    for (const l of map.getStyle().layers) if (l.type === 'symbol') { map.setPaintProperty(l.id, 'text-color', '#eef3fa'); map.setPaintProperty(l.id, 'text-halo-color', HALO); map.setPaintProperty(l.id, 'text-halo-width', 1.5); }
+    ready = true; onReady();
+  });
   /* The map credit starts open, then folds into its button so it doesn't cover a small map. */
   setTimeout(() => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'), 8000);
 }
@@ -326,4 +332,4 @@ function frame(points, maxZoom, snug) {
   const low = $('banner') && !$('banner').hidden ? $('banner').offsetHeight : 0;
   map.fitBounds(b, { padding: snug ? { top: 16, left: 16, right: 16, bottom: low + 14 } : { top: Math.max(box.clientHeight < 460 ? 44 : 60, under), left: beside ? lay.offsetWidth + 40 : 50, right: 50, bottom: low ? low + 26 : box.clientHeight < 330 ? 30 : 60 }, maxZoom, duration: still.matches ? 0 : 1200 });
 }
-function setPin(c, color = '#b3141c') { pin?.remove(); pin = c ? new maplibregl.Marker({ color }).setLngLat(c).addTo(map) : null; }
+function setPin(c, color = '#e0202b') { pin?.remove(); pin = c ? new maplibregl.Marker({ color }).setLngLat(c).addTo(map) : null; }
